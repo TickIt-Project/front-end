@@ -25,8 +25,8 @@ export default defineComponent({
        * @description Defines the structure of form fields to be rendered dynamically
        */
       fields: [
-        { name: 'name',       label: this.$t('auth.labels.name'),type: 'text', inputType: 'text',             placeholder: this.$t('auth.placeholders.name'), initialValue: '' },
-        { name: 'password',   label: this.$t('auth.labels.password'),type: 'password', inputType: 'password', placeholder: this.$t('auth.placeholders.password'), initialValue: '' },
+        { name: 'email', label: this.$t('auth.labels.email'), type: 'text', inputType: 'email', autocomplete: 'username', placeholder: this.$t('auth.placeholders.email'), initialValue: '' },
+        { name: 'password', label: this.$t('auth.labels.password'), type: 'password', autocomplete: 'current-password', placeholder: this.$t('auth.placeholders.password'), initialValue: '' },
       ]
     };
   },

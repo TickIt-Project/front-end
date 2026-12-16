@@ -16,19 +16,50 @@ export default{
 
 <template>
     <div class="form" >
-      <pv-form :resolver="resolver" @submit="onFormSubmit" class="formFields">
+      <pv-form :resolver="resolver" @submit="onFormSubmit" class="formFields" method="post">
         <pv-form-field v-for="field in fields" :key="field.name" v-slot="$field" as="section" :name="field.name" :initialValue="field.initialValue" >
           <label :for="field.name">{{ field.label }}</label>
-          <pv-input-text  v-if="field.type === 'text' || field.type === 'number'" :type="field.inputType" :placeholder="field.placeholder" fluid />
-          <pv-password    v-if="field.type === 'password'" :type="field.inputType" :placeholder="field.placeholder" :feedback="false" toggleMask fluid />
-          <pv-message     v-if="$field?.invalid" severity="error" size="small" variant="simple">{{ $field.error?.message }}</pv-message>
+          <pv-input-text
+            v-if="field.type === 'text' || field.type === 'number'"
+            :id="field.name"
+            :type="field.inputType"
+            :placeholder="field.placeholder"
+            :autocomplete="field.autocomplete"
+            :spellcheck="field.inputType === 'email' ? false : undefined"
+            :aria-invalid="$field?.invalid || undefined"
+            :aria-describedby="$field?.invalid ? `${field.name}-error` : undefined"
+            required
+            fluid
+          />
+          <pv-password
+            v-if="field.type === 'password'"
+            :inputId="field.name"
+            :placeholder="field.placeholder"
+            :inputProps="{
+              autocomplete: field.autocomplete,
+              required: true,
+              'aria-invalid': $field?.invalid || undefined,
+              'aria-describedby': $field?.invalid ? `${field.name}-error` : undefined
+            }"
+            :feedback="false"
+            toggleMask
+            fluid
+          />
+          <pv-message
+            v-if="$field?.invalid"
+            :id="`${field.name}-error`"
+            severity="error"
+            size="small"
+            variant="simple"
+          >{{ $field.error?.message }}</pv-message>
         </pv-form-field>
         <div class="buttons">
         <pv-button class="button" type="submit" :label="submitButton" />
         <pv-button
+            type="button"
             @click="$emit('slack-event')"
             severity="secondary">
-          <img src="../../assets/slack.svg" alt="slack icon" style="width: 17px">
+          <img src="../../assets/slack.svg" alt="" style="width: 17px">
           <span>{{slack_label}}</span>
         </pv-button>
         </div>
