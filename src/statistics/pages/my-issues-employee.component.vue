@@ -33,6 +33,7 @@ export default defineComponent({
         { key: "resolvedAt", title: this.$t('statistics.fields.resolvedAt'), type: "date" }
       ],
       issues:[],
+      loading: true,
 
       reportAssembler: new IssueReportAssembler(),
       usersService: new UsersService(),
@@ -66,10 +67,9 @@ export default defineComponent({
         }));
       }
     });
-    this.reportService.getIssuesByCompanyId().then((res) => {
+    this.reportService.getIssuesReportedBy().then((res) => {
       this.issues= this.reportAssembler.EntitiesFromResponse(res.data)
-      console.log(this.issues)
-    })
+    }).catch((e) => console.error('Error loading issues', e)).finally(() => { this.loading = false; })
   }
 })
 </script>
@@ -83,6 +83,7 @@ export default defineComponent({
       :filters="filters"
       :fields="fields"
       :issues="issues"
+          :loading="loading"
       ></template-table>
     </div>
   </div>

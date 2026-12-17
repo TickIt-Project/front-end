@@ -1,1 +1,243 @@
-{}
+{
+  "auth": {
+    "placeholders": {
+      "name": "Escribe tu nombre",
+      "email": "tu{'@'}empresa.com",
+      "password": "Escribe tu contraseña",
+      "companyId": "Escribe el ID de tu empresa"
+    },
+    "labels": {
+      "name": "Nombre",
+      "email": "Correo",
+      "companyId": "ID de empresa",
+      "password": "Contraseña"
+    },
+    "welcome_title": "Bienvenido a ",
+    "signup": {
+      "messages": {
+        "email": "Ingresa un correo válido",
+        "name": {
+          "min": "El nombre debe tener al menos 3 caracteres",
+          "max": "El nombre debe tener menos de 15 caracteres"
+        },
+        "companyId": "Ingresa un ID de empresa válido",
+        "password": "La contraseña debe tener al menos 8 caracteres"
+      },
+      "already_registered": "¿Ya tienes cuenta?",
+      "sign_in": "Inicia sesión",
+      "button": "Crear cuenta",
+      "slackButton": "Registrarse con Slack",
+      "welcome_message": "Reporta un problema y TI lo resuelve."
+    },
+    "signIn": {
+      "messages": {
+        "email": "Correo no válido",
+        "password": "Contraseña no válida",
+        "notFound": "No encontramos una cuenta con esos datos o la contraseña es incorrecta.",
+        "badCredentials": "Correo o contraseña incorrectos",
+        "badCredentialsDetail": "Revisa los datos e inténtalo de nuevo.",
+        "server": "No pudimos conectar con el servidor",
+        "serverDetail": "Inténtalo de nuevo en unos segundos."
+      },
+      "notRegistered": "¿Aún no tienes cuenta?",
+      "signUp": "Regístrate",
+      "button": "Iniciar sesión",
+      "slackButton": "Iniciar sesión con Slack",
+      "welcome_message": "Resolvamos algo hoy."
+    }
+  },
+  "nav": {
+    "report": "Reportar",
+    "myIssues": "Mis reportes",
+    "dashboard": "Panel",
+    "assignedIssues": "Asignados a mí",
+    "history": "Historial",
+    "recurrentIssues": "Recurrentes"
+  },
+  "report": {
+    "info": {
+      "title": "Reportar un problema",
+      "subtitle": "Cuéntanos dónde ocurrió y qué falló, con el mayor detalle posible."
+    },
+    "steps": {
+      "buttons": {
+        "next": "Siguiente",
+        "back": "Atrás",
+        "submit": "Enviar",
+        "upload": "Subir"
+      },
+      "1": {
+        "header": "Detalles",
+        "fields": {
+          "title": "Título",
+          "description": "Descripción",
+          "screen_issue": "Pantalla donde ocurre",
+          "url": "URL de la pantalla",
+          "role": "Rol",
+          "severity": "Severidad"
+        },
+        "characters": "caracteres",
+        "min3": " no puede tener menos de 3 caracteres",
+        "max": " tiene un límite de ",
+        "url": "Formato de URL no válido"
+      },
+      "2": {
+        "header": "Adjuntos",
+        "select_img": "Elegir imagen",
+        "upload": "Subir",
+        "cancel": "Cancelar",
+        "img_text": "Arrastra o sube capturas que ayuden a entender el problema."
+      },
+      "3": {
+        "header": "Revisar y enviar",
+        "desc_text": "Revisa que todo esté correcto antes de enviarlo al equipo de TI.",
+        "error": "No se pudo enviar el reporte. Inténtalo de nuevo."
+      }
+    }
+  },
+  "user": {
+    "title": "Perfil",
+    "subtitle": "Datos de tu cuenta. Haz clic en un campo para editarlo.",
+    "changePassword": "Cambiar contraseña",
+    "changePhoto": "Cambiar foto de perfil",
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo",
+      "role": "Rol",
+      "company": "Empresa"
+    },
+    "badge": {
+      "editProfile": "Editar perfil",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "username": "Usuario",
+      "changePassword": "Cambiar contraseña",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Repite la nueva contraseña",
+      "saved": "Perfil actualizado",
+      "passwordSaved": "Contraseña actualizada",
+      "photoSaved": "Foto actualizada",
+      "errors": {
+        "save": "No se pudo guardar. Inténtalo de nuevo.",
+        "wrongPassword": "La contraseña actual no es correcta.",
+        "short": "La nueva contraseña debe tener al menos 8 caracteres.",
+        "mismatch": "Las contraseñas nuevas no coinciden.",
+        "same": "La nueva contraseña debe ser distinta a la actual.",
+        "name": "El nombre debe tener al menos 3 caracteres.",
+        "email": "Ingresa un correo válido.",
+        "notSupported": "El backend todavía no permite cambiar el nombre ni el correo."
+      },
+      "roles": {
+        "IT_HEAD": "IT HEAD",
+        "IT_MEMBER": "IT MEMBER",
+        "EMPLOYEE": "EMPLEADO"
+      }
+    }
+  },
+  "statistics": {
+    "myIssues": {
+      "employee": {
+        "info": {
+          "title": "Mis reportes",
+          "sub": "Todos los problemas que reportaste"
+        }
+      },
+      "it": {
+        "info": {
+          "title": "Historial",
+          "sub": "Todos los problemas reportados en tu empresa"
+        }
+      }
+    },
+    "searchBy": "Buscar por ",
+    "name": "Nombre",
+    "fields": {
+      "title": "Título",
+      "assignedTo": "Asignado a",
+      "severity": "Severidad",
+      "status": "Estado",
+      "submittedAt": "Reportado",
+      "resolvedAt": "Resuelto",
+      "seeMore": "Ver detalle",
+      "reporter": "Reportado por",
+      "location": "Ubicación"
+    }
+  },
+  "card": {
+    "assignedMember": "Miembro de TI asignado",
+    "status": "Estado",
+    "solvedAt": "Resuelto el",
+    "takeIssue": "Tomar caso",
+    "toastIssueTake": {
+      "takeIssue": {
+        "issueTaken": "Caso tomado",
+        "issue": "Caso",
+        "issueTakenDesc": "Lo tomaste correctamente"
+      },
+      "detakeIssue": {
+        "issuedeTaken": "Caso liberado",
+        "issuedeTakenDesc": "Lo liberaste correctamente"
+      }
+    }
+  },
+  "status": {
+    "open": "Abierto",
+    "in_progress": "En progreso",
+    "on_hold": "En espera",
+    "closed": "Cerrado",
+    "critical": "Crítico",
+    "high": "Alto",
+    "medium": "Medio",
+    "low": "Bajo",
+    "cancelled": "Cancelado"
+  },
+  "dashboard": {
+    "info": {
+      "title": "Panel"
+    },
+    "summary": "Resumen",
+    "seeMore": "Ver detalle",
+    "empty": "Todavía no hay reportes. Los nuevos aparecerán aquí.",
+    "count": "{n} de {total} reportes, ordenados por severidad",
+    "filters": {
+      "search": "Buscar por título",
+      "severity": "Severidad",
+      "assignment": "Responsable",
+      "all": "Todos",
+      "taken": "Tomados",
+      "unassigned": "Sin asignar",
+      "clear": "Limpiar filtros",
+      "status": "Filtrar por estado",
+      "statusLabel": "Estado"
+    },
+    "view": {
+      "label": "Vista",
+      "rows": "Filas",
+      "cards": "Tarjetas"
+    },
+    "columns": {
+      "severity": "Severidad",
+      "issue": "Reporte",
+      "status": "Estado",
+      "assignee": "Responsable",
+      "submitted": "Reportado"
+    },
+    "takenBy": "Tomado por",
+    "noMatch": "Ningún reporte coincide con los filtros.",
+    "assignedSub": "Los reportes que tienes a tu cargo",
+    "emptyAssigned": "No tienes reportes asignados por ahora."
+  },
+  "common": {
+    "cancel": "Cerrar",
+    "clear": "Limpiar filtros",
+    "noIssues": "No se encontraron reportes.",
+    "viewDetails": "Ver detalle",
+    "unassigned": "Sin asignar"
+  },
+  "severity": {
+    "tooltip": {
+      "all": "<b style='font-size:14px'>Bajo</b><br/><span style='font-size:12px'>Impacto mínimo. No afecta mi trabajo y puedo seguir con normalidad.</span><br/><br/><b style='font-size:14px'>Medio</b><br/><span style='font-size:12px'>Impacto moderado. Afecta mi trabajo, pero puedo seguir con algunas limitaciones.</span><br/><br/><b style='font-size:14px'>Alto</b><br/><span style='font-size:12px'>Impacto alto. Bloquea buena parte de mi trabajo y necesita atención pronto.</span><br/><br/><b style='font-size:14px'>Crítico</b><br/><span style='font-size:12px'>Impacto crítico. No puedo trabajar hasta que se resuelva.</span>"
+    }
+  }
+}

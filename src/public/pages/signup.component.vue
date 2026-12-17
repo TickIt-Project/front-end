@@ -27,10 +27,10 @@ export default defineComponent({
        * @description Defines the structure of form fields to be rendered dynamically
        */
       fields: [
-        { name: 'name',       label: this.$t('auth.labels.name'),type: 'text', inputType: 'text',             placeholder: this.$t('auth.placeholders.name'), initialValue: '' },
-        { name: 'email',      label: this.$t('auth.labels.email'),type: 'text', inputType: 'text',            placeholder: this.$t('auth.placeholders.email'), initialValue: '' },
-        { name: 'password',   label: this.$t('auth.labels.password'),type: 'password', inputType: 'password', placeholder: this.$t('auth.placeholders.password'), initialValue: '' },
-        { name: 'companyId',  label: this.$t('auth.labels.companyId'),type: 'text', inputType: 'text',        placeholder: this.$t('auth.placeholders.companyId'), initialValue: '' },
+        { name: 'name',       label: this.$t('auth.labels.name'),type: 'text', inputType: 'text',             placeholder: this.$t('auth.placeholders.name'), initialValue: '', autocomplete: 'username', spellcheck: false },
+        { name: 'email',      label: this.$t('auth.labels.email'),type: 'text', inputType: 'email',           placeholder: this.$t('auth.placeholders.email'), initialValue: '', autocomplete: 'email', spellcheck: false },
+        { name: 'password',   label: this.$t('auth.labels.password'),type: 'password', inputType: 'password', placeholder: this.$t('auth.placeholders.password'), initialValue: '', autocomplete: 'new-password' },
+        { name: 'companyId',  label: this.$t('auth.labels.companyId'),type: 'text', inputType: 'text',        placeholder: this.$t('auth.placeholders.companyId'), initialValue: '', autocomplete: 'off', spellcheck: false },
       ]
     };
   },
@@ -44,7 +44,7 @@ export default defineComponent({
 
 <template>
   <div class="sign-layout">
-    <img src="@/assets/Support_SVG.svg" alt="Illustration of support" width="600"/>
+    <img src="@/assets/Support_SVG.svg" alt="Illustration of support" width="600" fetchpriority="high"/>
     <div class="form-layout">
       <div class="form-title">
         <div class="text">

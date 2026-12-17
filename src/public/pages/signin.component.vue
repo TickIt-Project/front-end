@@ -3,6 +3,14 @@ import {defineComponent} from 'vue'
 import ParallaxDecoration from "@/public/components/parallax-decoration.component.vue";
 import NavHeader from "@/public/components/nav-header.component.vue";
 import AuthForm from "@/shared/components/auth-form.component.vue";
+// Same package as ToastService in main.js, so both share one event bus
+import { Toast } from "primevue";
+import { AuthService } from "@/public/services/auth-api.service.js";
+import { UsersService } from "@/shared/services/users-api.service.js";
+import { clearSession } from "@/shared/services/http-common.js";
+
+// Where each role lands after signing in
+const HOME_BY_ROLE = { EMPLOYEE: "/issues/reported", IT_MEMBER: "/dashboard", IT_HEAD: "/dashboard" };
 
 //resolver
 import {zodResolver} from "@primevue/forms/resolvers/zod";
@@ -10,7 +18,7 @@ import {z} from "zod";
 
 export default defineComponent({
   name: "signin",
-  components: {AuthForm, NavHeader, ParallaxDecoration},
+  components: {AuthForm, NavHeader, ParallaxDecoration, PvToast: Toast},
   data() {
     return {
       resolver: zodResolver(
@@ -24,13 +32,49 @@ export default defineComponent({
        * @property {Array<Object>} fields
        * @description Defines the structure of form fields to be rendered dynamically
        */
+      authService: new AuthService(),
+      usersService: new UsersService(),
+      loading: false,
+      errorKey: 0,
       fields: [
-        { name: 'name',       label: this.$t('auth.labels.name'),type: 'text', inputType: 'text',             placeholder: this.$t('auth.placeholders.name'), initialValue: '' },
-        { name: 'password',   label: this.$t('auth.labels.password'),type: 'password', inputType: 'password', placeholder: this.$t('auth.placeholders.password'), initialValue: '' },
+        { name: 'email',      label: this.$t('auth.labels.email'),type: 'text', inputType: 'email',           placeholder: this.$t('auth.placeholders.email'), initialValue: '', autocomplete: 'username', spellcheck: false },
+        { name: 'password',   label: this.$t('auth.labels.password'),type: 'password', inputType: 'password', placeholder: this.$t('auth.placeholders.password'), initialValue: '', autocomplete: 'current-password' },
       ]
     };
   },
   methods: {
+    async onFormSubmit({ valid, values }) {
+      if (!valid) return;
+      this.loading = true;
+      try {
+        const { data } = await this.authService.signIn(values);
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('user_id', data.userId);
+        localStorage.setItem('company_id', data.companyId);
+
+        const { data: user } = await this.usersService.getUserById(data.userId);
+        localStorage.setItem('user_role', user.role);
+        if (user.companyRoleId) localStorage.setItem('company_role_id', user.companyRoleId);
+
+        this.$router.push(this.$route.query.redirect || HOME_BY_ROLE[user.role] || '/dashboard');
+      } catch (error) {
+        console.error('Error in sign in', error);
+        clearSession();
+        // 400 = wrong password, 404 = unknown email: say so and shake the fields.
+        // Anything else is a server or network problem, not the user's data.
+        const status = error?.response?.status;
+        const badCredentials = status === 400 || status === 401 || status === 404;
+        if (badCredentials) this.errorKey++;
+        this.$toast.add({
+          severity: 'error',
+          summary: this.$t(badCredentials ? 'auth.signIn.messages.badCredentials' : 'auth.signIn.messages.server'),
+          detail: this.$t(badCredentials ? 'auth.signIn.messages.badCredentialsDetail' : 'auth.signIn.messages.serverDetail'),
+          life: 4000
+        });
+      } finally {
+        this.loading = false;
+      }
+    },
     handleSlackSignIn() {
       console.log("Usuario quiere signin con Slack");
     }
@@ -39,8 +83,9 @@ export default defineComponent({
 </script>
 
 <template>
+  <pv-toast position="top-right" />
   <div class="sign-layout">
-    <img src="@/assets/Support_SVG.svg" alt="Illustration of support" width="600"/>
+    <img src="@/assets/Support_SVG.svg" alt="Illustration of support" width="600" fetchpriority="high"/>
     <div class="form-layout">
       <div class="form-title">
         <div class="text">
@@ -56,6 +101,8 @@ export default defineComponent({
             :onFormSubmit="onFormSubmit"
             :submitButton = "$t('auth.signIn.button')"
             :slack_label="$t('auth.signIn.slackButton')"
+            :errorKey="errorKey"
+            :loading="loading"
             @slack-event="handleSlackSignIn">
         </auth-form>
         <div class="url-links">

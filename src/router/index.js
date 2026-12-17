@@ -4,6 +4,8 @@
  */
 
 import {createRouter, createWebHistory} from "vue-router";
+import {nextTick} from "vue";
+import {hasSession} from "@/shared/services/http-common.js";
 
 
 /**
@@ -31,6 +33,7 @@ const RecurrentPagesComponent = () => import("../statistics/pages/recurrent-issu
  * - meta: Additional metadata including page title
  */
 const routes = [
+    {   path: '/', redirect: '/dashboard' },
     {   path: '/signIn', name: 'signIn',component: SignInComponent, meta: {title: 'SignIn'}},
     {   path: '/signUp', name: 'signUp',component: SignUpComponent, meta: {title: 'SignUp'}},
     {   path: '/report', name: 'Report Issue',component: ReportComponent, meta: {title: 'Report Issue'}},
@@ -38,6 +41,7 @@ const routes = [
     {   path: '/issues/reported', name: 'My Reported Issues',component: MyIssuesComponent, meta: {title: 'My Reported Issues'}},
     {   path: '/history', name: 'Issue History',component: HistoryComponent, meta: {title: 'History of Issues'}},
     {   path: '/dashboard', name: 'Dashboard',component: DashboardComponent, meta: {title: 'Dashboard'}},
+    {   path: '/issues/assigned', name: 'Assigned Issues', component: DashboardComponent, props: { assignedOnly: true }, meta: {title: 'Assigned Issues'}},
     {   path: '/reports', name: 'Reports',component: ReportComponent, meta: {title: 'reports'}},
   {   path: '/recurrent', name: 'recurrent', component: RecurrentPagesComponent, meta: {title: 'Recurrent Issues'}},
 //    {   path: '/:pathMatch(.*)*',       name: 'not-found',  component: PageNotFoundComponent,       meta: {title: 'Page not found'}},
@@ -64,12 +68,59 @@ const router = createRouter({
  * @param {import('vue-router').NavigationGuardNext} next - Function to resolve the navigation
  */
 
+// Pages that work without signing in
+const PUBLIC_ROUTES = ['signIn', 'signUp'];
+
 router.beforeEach((to, from, next) => {
-    console.log(`Navigating from ${from.name} to ${to.name}`);
     // Set the page title
     let baseTitle = 'TickIT';
-    document.title = `${baseTitle} | ${to.meta['title']}`;
+    document.title = `${baseTitle} | ${to.meta['title'] ?? ''}`;
+
+    // No session: go to sign-in and come back here afterwards
+    if (!PUBLIC_ROUTES.includes(to.name) && !hasSession()) {
+        return next({ name: 'signIn', query: to.fullPath !== '/' ? { redirect: to.fullPath } : {} });
+    }
     next();
 });
+
+/**
+ * View transitions between routes (Modern Web Guidance: same-document-transitions).
+ * The browser snapshots the old page, the new route renders, then it cross-fades.
+ * Browsers without the API, the first load and users who prefer reduced motion
+ * just get the new page.
+ */
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let finishTransition = null;
+
+router.beforeResolve((to, from) => {
+    if (!document.startViewTransition || reducedMotion.matches || !from.matched.length) return;
+    return new Promise((resolve) => {
+        const transition = document.startViewTransition(
+            () => new Promise((done) => {
+                finishTransition = done;
+                resolve();
+            })
+        );
+        // The view transition moves no focus: send it to the new page so keyboard
+        // and screen reader users are not left on a removed element.
+        transition.finished.finally(focusMain);
+    });
+});
+
+router.afterEach(async (to, from) => {
+    if (finishTransition) {
+        // Wait until Vue has rendered the new route before the "after" snapshot
+        await nextTick();
+        finishTransition();
+        finishTransition = null;
+    } else if (from.matched.length) {
+        await nextTick();
+        focusMain();
+    }
+});
+
+function focusMain() {
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+}
 
 export default router;

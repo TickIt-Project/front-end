@@ -10,6 +10,12 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
+  // /api goes to the Spring backend (run it on :8080)
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8080'
+    }
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

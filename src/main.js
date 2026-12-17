@@ -43,26 +43,47 @@ const app = createApp(App);
 
 const pinia = createPinia();
 
+// TickIT theme: one light scheme, brand blue #1F5F99 as primary-600.
 const MyPreset = definePreset(Aura, {
     semantic: {
         primary: {
-            50: '#BDDEFF',
-            100: '#85B2DE',
-            200: '#6494C5',
-            300: '#638AB1',
-            400: '#436B93',
-            500: '#405F7F',
-            600: '#2b4b67',
-            700: '#3E4F61',
-            800: '#2b3847',
-            900: '#202C38',
-            950: '#0D1217'
+            50: '#EEF4FA',
+            100: '#D6E4F2',
+            200: '#ADC9E5',
+            300: '#7FA9D2',
+            400: '#4F86BD',
+            500: '#2D6DA8',
+            600: '#1F5F99',
+            700: '#1A4F80',
+            800: '#163F66',
+            900: '#11304D',
+            950: '#0B1F33'
+        },
+        colorScheme: {
+            light: {
+                primary: {
+                    color: '{primary.600}',
+                    contrastColor: '#ffffff',
+                    hoverColor: '{primary.700}',
+                    activeColor: '{primary.800}'
+                },
+                text: {
+                    color: '#17212B',
+                    mutedColor: '#5B6673'
+                },
+                content: {
+                    borderColor: '#DCE2E8'
+                }
+            }
         }
     }
 });
 
 app.use(PrimeVue, { theme: {
         preset: MyPreset,
+        // The app is designed for one light scheme. This class is never set,
+        // so the OS dark mode no longer mixes dark components with light styles.
+        options: { darkModeSelector: '.app-dark' },
         ripple: true,
 
     }})

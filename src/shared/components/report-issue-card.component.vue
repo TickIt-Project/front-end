@@ -34,7 +34,7 @@ export default defineComponent({
         <h3 style="margin:0; max-width: 700px">{{ issue.title }}</h3>
         <pv-tag :severity="severityConfig[issue.severity]" :value="$t(`status.${issue.severity}`)" />
         <div style="display: flex; flex: 1"></div>
-        <p v-if="issue.submittedAt">{{issue.submittedAt.toLocaleDateString()}}</p>
+        <p v-if="issue.submittedAt">{{issue.submittedAt.toLocaleDateString($i18n.locale)}}</p>
       </div>
     </template>
     <template #content>
@@ -52,7 +52,7 @@ export default defineComponent({
             </div>
           </div>
         </div>
-        <img style="" src="https://eq2imhfmrcc.exactdn.com/wp-content/uploads/2016/08/golden-retriever.jpg" width="300" alt="image">
+        <img style="" src="https://eq2imhfmrcc.exactdn.com/wp-content/uploads/2016/08/golden-retriever.jpg" width="300" alt="image" loading="lazy">
       </div>
     </template>
     <template #footer >
@@ -70,7 +70,7 @@ export default defineComponent({
         </div>
         <div class="footerContainer" v-if="issue.resolvedAt">
           <h4>{{$t("card.solvedAt")}}</h4>
-          <p>{{issue.resolvedAt.toLocaleDateString()}}</p>
+          <p>{{issue.resolvedAt.toLocaleDateString($i18n.locale)}}</p>
         </div>
         <div class="footerContainer" v-if="issue.status === 'open'" style="margin-top: 40px">
           <pv-button :disabled="isTakeIssueDisabled" :label="$t(`card.takeIssue`)" severity="sucess" @click="clickedTaken()"></pv-button>

@@ -4,12 +4,14 @@ import 'primeicons/primeicons.css'
 
 <template>
 
-  <router-view/>
+  <!-- Focus target after each route change (tabindex -1: focusable from code, not by Tab) -->
+  <main id="main-content" tabindex="-1">
+    <router-view/>
+  </main>
 
 </template>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Unbounded:wght@200..900&display=swap');
 *{
   font-family: "Inter", sans-serif;
 }
@@ -19,12 +21,39 @@ html, body {
   padding: 0;
 }
 
-.p-menubar {
-  height: 60px;
+body {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+/* Route change animation: short fade, content slides up a little */
+::view-transition-old(root) {
+  animation: 150ms ease-out both vt-fade-out;
+}
+::view-transition-new(root) {
+  animation: 220ms ease-out both vt-fade-in;
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; translate: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 .p-step .p-step-title {
-  font-size: 2vh !important;
+  font-size: 1rem !important;
 }
 
 
