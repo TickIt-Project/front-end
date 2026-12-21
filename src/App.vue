@@ -14,7 +14,8 @@ export default {
   <!-- One toast for the whole app, so a message stays visible after navigating -->
   <pv-toast position="top-right" />
   <main id="main-content" tabindex="-1">
-    <router-view/>
+    <!-- Key by path: routes that share a page (Dashboard / Assigned) get a fresh instance, so data and title reload -->
+    <router-view :key="$route.path"/>
   </main>
 
 </template>
