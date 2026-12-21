@@ -11,6 +11,8 @@ interface Field {
   title: string
   type?: "text" | "select" | "date" | "tag"
   options?: Array<{ name: string }>
+  // Tags that are not issue status/severity (e.g. user roles)
+  tagConfig?: { translatePrefix: string, severityMap?: Record<string, string> }
 }
 
 export default defineComponent({
@@ -33,6 +35,15 @@ export default defineComponent({
     loading: {
       type: Boolean,
       default: false
+    },
+    // Issue tables open the issue detail; other tables (users) turn it off
+    showDetail: {
+      type: Boolean,
+      default: true
+    },
+    emptyText: {
+      type: String,
+      default: ''
     }
   },
   data(){
@@ -54,6 +65,13 @@ export default defineComponent({
   },
   methods:{
     shortDate,
+    tagLabel(field: Field, value: string) {
+      return this.$t((field.tagConfig?.translatePrefix ?? 'status.') + value);
+    },
+    tagSeverity(field: Field, value: string) {
+      if (field.tagConfig) return field.tagConfig.severityMap?.[value] ?? 'secondary';
+      return this.severityConfig[value] || this.statusConfig[value] || null;
+    },
     // Width by content type: free text gets the room, tags and dates stay narrow
     columnStyle(field){
       const widths = { text: 'min-width: 12rem', select: 'min-width: 9rem', tag: 'width: 7rem', date: 'width: 7.5rem' };
@@ -79,7 +97,8 @@ export default defineComponent({
       </div>
   </pv-dialog>
   <pv-data-table  v-model:filters="localFilters" :value="tableRows" :paginator="!loading" :rows="10" :aria-busy="loading" filterDisplay="menu"
-                 class="issue-table" size="small" :rowHover="!loading" @row-click="!loading && showIssue($event)">
+                 class="issue-table" :class="{ clickable: showDetail }" size="small" :rowHover="!loading && showDetail"
+                 @row-click="!loading && showDetail && showIssue($event)">
     <template #header>
       <div class="flex justify-between">
         <pv-button type="button" icon="pi pi-filter-slash" :label="$t('common.clear')" variant="text" size="small" @click="clearFilter" />
@@ -104,8 +123,8 @@ export default defineComponent({
               </template>
               <template v-else-if="field.type === 'tag'">
                 <pv-tag
-                    :value="$t('status.' + data[field.key])"
-                    :severity="severityConfig[data[field.key]] || statusConfig[data[field.key]] || null"
+                    :value="tagLabel(field, data[field.key])"
+                    :severity="tagSeverity(field, data[field.key])"
                 />
               </template>
               <template v-else-if="field.type === 'date'">
@@ -171,7 +190,7 @@ export default defineComponent({
                   display="chip"
               >
                 <template #option="slotProps">
-                  <pv-tag :value="slotProps.option.label" :severity="severityConfig[slotProps.option.value] || statusConfig[slotProps.option.value] || null" />
+                  <pv-tag :value="slotProps.option.label" :severity="tagSeverity(field, slotProps.option.value)" />
                 </template>
               </pv-multi-select>
 
@@ -184,14 +203,14 @@ export default defineComponent({
         </pv-column>
 
         </span>
-        <pv-column style="width: 3.5rem">
+        <pv-column v-if="showDetail" style="width: 3.5rem">
           <template #body="slotProps">
             <pv-skeleton v-if="loading" shape="circle" size="2rem" aria-hidden="true" />
             <pv-button v-else variant="text" rounded icon="pi pi-eye" class="view-btn" @click.stop="showIssue(slotProps)"
                        :aria-label="$t('statistics.fields.seeMore')" v-tooltip.left="$t('statistics.fields.seeMore')" />
           </template>
     </pv-column>
-    <template #empty>{{ $t('common.noIssues') }}</template>
+    <template #empty>{{ emptyText || $t('common.noIssues') }}</template>
   </pv-data-table>
 </template>
 
@@ -201,7 +220,7 @@ export default defineComponent({
   border-radius: 8px;
   overflow: hidden;
 }
-.issue-table :deep(.p-datatable-tbody > tr) {
+.issue-table.clickable :deep(.p-datatable-tbody > tr) {
   cursor: pointer;
 }
 .issue-table :deep(.p-datatable-tbody > tr > td) {
@@ -216,6 +235,9 @@ export default defineComponent({
 }
 .issue-table :deep(.p-datatable-thead .p-datatable-column-title) {
   color: #FFFFFF !important;
+}
+.issue-table :deep(.p-datatable-tbody .p-tag) {
+  white-space: nowrap;
 }
 .issue-table :deep(.p-datatable-thead .p-datatable-column-filter-button) {
   color: #D6E4F2;

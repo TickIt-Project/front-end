@@ -10,6 +10,19 @@ const UNITS = [
     ['minute', 60],
 ];
 
+/**
+ * The backend sends timestamps in UTC without a "Z" (e.g. "2026-12-21T05:13:13").
+ * A browser reads those as local time, so add the UTC marker before parsing.
+ */
+export function parseServerDate(value) {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    const text = String(value);
+    const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(text);
+    const date = new Date(hasZone ? text : text + 'Z');
+    return isNaN(date) ? null : date;
+}
+
 export function relativeDate(date, locale = 'es') {
     if (!(date instanceof Date) || isNaN(date)) return '';
     const seconds = (date.getTime() - Date.now()) / 1000;

@@ -52,7 +52,9 @@
     "dashboard": "Dashboard",
     "assignedIssues": "Assigned Issues",
     "history": "History",
-    "recurrentIssues": "Recurrent Issues"
+    "recurrentIssues": "Recurrent Issues",
+    "manageCompany": "Company",
+    "companyUsers": "Users"
   },
   "report": {
     "info": {
@@ -79,7 +81,8 @@
         "characters": "characters",
         "min3": " cannot be less than 3 characters",
         "max": " character limit is ",
-        "url": "Invalid URL format"
+        "url": "Invalid URL format",
+        "descMin": "at least {n}"
       },
       "2": {
         "header": "Attachments",
@@ -91,7 +94,12 @@
       "3": {
         "header": "Review & Submit",
         "desc_text": "Make sure the information is correct before sending it to the IT team.",
-        "error": "Could not send the report. Try again."
+        "error": "Could not send the report. Try again.",
+        "success": "Issue sent",
+        "successDetail": "The IT team can see it now.",
+        "errorInvalid": "Check the details: the description needs at least 30 characters.",
+        "errorRetry": "Check your connection and try again.",
+        "errorNoImages": "This server does not accept images for now. Remove the image in step 2 and send again."
       }
     }
   },
@@ -132,6 +140,11 @@
         "IT_HEAD": "IT HEAD",
         "IT_MEMBER": "IT MEMBER",
         "EMPLOYEE": "EMPLOYEE"
+      },
+      "language": "Language",
+      "languages": {
+        "es": "Español",
+        "en": "English"
       }
     }
   },
@@ -168,16 +181,20 @@
     "assignedMember": "Assigned IT member",
     "status": "Status",
     "solvedAt": "Solved At",
-    "takeIssue": "Take Issue",
+    "takeIssue": "Take issue",
     "toastIssueTake": {
       "takeIssue": {
-        "issueTaken": "Issue Taken",
+        "issueTaken": "Issue taken",
         "issue": "Issue",
-        "issueTakenDesc": "Taken Succesfully"
+        "issueTakenDesc": "“{title}” is now assigned to you and in progress."
       },
       "detakeIssue": {
         "issuedeTaken": "Issue Taken",
         "issuedeTakenDesc": "Taken Succesfully"
+      },
+      "error": {
+        "summary": "Could not take the issue",
+        "detail": "Someone else may have taken it. Reload and try again."
       }
     }
   },
@@ -238,6 +255,45 @@
     "clear": "Clear filters",
     "noIssues": "No issues found.",
     "viewDetails": "View details",
-    "unassigned": "Unassigned"
+    "unassigned": "Unassigned",
+    "loadError": "Could not load the data",
+    "loadErrorDetail": "There was a problem reaching the server. Reload the page or try again later."
+  },
+  "manageCompany": {
+    "description": "Set up your company, its users and external integrations.",
+    "companyCode": "Company code",
+    "companyCodeDescription": "Share it with your team: they use it to join the company when they sign up.",
+    "copyCompanyCode": "Copy code",
+    "copied": "Code copied",
+    "copyError": "Could not copy. Select it and copy it by hand.",
+    "integrations": "Integrations",
+    "connected": "Connected",
+    "notLinked": "Not linked",
+    "jiraDesc": "Create Jira tickets from issue reports.",
+    "slackDesc": "New-issue alerts in your channels.",
+    "organizationManagement": "Organization management",
+    "companyUsers": "Company users",
+    "companyUsersDesc": "See who has access and with which role.",
+    "usersCount": "{n} users",
+    "issueCategories": "Issue categories",
+    "issueCategoriesDesc": "Your own categories, priorities and SLAs.",
+    "soon": "Coming soon",
+    "loadError": "Could not load the company data."
+  },
+  "userDirectory": {
+    "title": "Company users",
+    "description": "Everyone in your company with access to TickIT.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "joined": "Joined"
+    },
+    "empty": "No users found."
+  },
+  "roles": {
+    "EMPLOYEE": "Employee",
+    "IT_MEMBER": "IT member",
+    "IT_HEAD": "IT head"
   }
 }

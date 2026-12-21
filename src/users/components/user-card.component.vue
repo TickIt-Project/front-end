@@ -1,4 +1,6 @@
 <script lang="ts">
+import i18n from "@/i18n.js";
+import { applyLocale, SUPPORTED_LOCALES } from "@/shared/services/locale.js";
 import {defineComponent} from 'vue'
 
 // Bar widths (px) for the decorative barcode; 0 = gap
@@ -22,6 +24,7 @@ export default defineComponent({
   emits: ['update:profileImage', 'save-profile', 'change-password', 'change-photo'],
   data() {
     return {
+      locales: SUPPORTED_LOCALES,
       bars: BARS,
       editing: false,
       localName: this.name,
@@ -44,6 +47,9 @@ export default defineComponent({
     email(val) { if (!this.editing) this.localEmail = val; }
   },
   methods: {
+    setLanguage(code: string) {
+      applyLocale(i18n, code);
+    },
     triggerUpload() {
       (this.$refs.fileInput as HTMLInputElement).click();
     },
@@ -234,6 +240,18 @@ export default defineComponent({
               <i class="pi pi-times" aria-hidden="true"></i>{{ $t('user.badge.cancel') }}
             </button>
           </template>
+        </div>
+
+        <!-- UI language -->
+        <div class="lang" role="group" :aria-label="$t('user.badge.language')">
+          <span class="lang-label"><i class="pi pi-globe" aria-hidden="true"></i>{{ $t('user.badge.language') }}</span>
+          <div class="lang-switch">
+            <button v-for="code in locales" :key="code" type="button" class="lang-option"
+                    :class="{ active: $i18n.locale === code }" :aria-pressed="$i18n.locale === code"
+                    :lang="code" @click="setLanguage(code)">
+              {{ $t('user.badge.languages.' + code) }}
+            </button>
+          </div>
         </div>
 
         <!-- Chip + barcode (decorative) -->
@@ -659,6 +677,47 @@ export default defineComponent({
   font-weight: 600;
   color: #b91c1c;
 }
+
+/* ---------- Language ---------- */
+.lang {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lang-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+.lang-label .pi { font-size: 0.8rem; }
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 10px;
+  background: #f1f5f9;
+}
+.lang-option {
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+}
+.lang-option:hover { color: #334155; }
+.lang-option.active { background: #fff; color: var(--navy-900); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.lang-option:focus-visible { outline: 2px solid var(--navy-800); outline-offset: 1px; }
 
 /* ---------- Actions ---------- */
 .actions {

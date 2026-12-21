@@ -3,14 +3,13 @@ import {defineComponent} from 'vue'
 import ParallaxDecoration from "@/public/components/parallax-decoration.component.vue";
 import NavHeader from "@/public/components/nav-header.component.vue";
 import AuthForm from "@/shared/components/auth-form.component.vue";
-// Same package as ToastService in main.js, so both share one event bus
-import { Toast } from "primevue";
 import { AuthService } from "@/public/services/auth-api.service.js";
 import { UsersService } from "@/shared/services/users-api.service.js";
 import { clearSession } from "@/shared/services/http-common.js";
 
-// Where each role lands after signing in
-const HOME_BY_ROLE = { EMPLOYEE: "/issues/reported", IT_MEMBER: "/dashboard", IT_HEAD: "/dashboard" };
+import { getHomeRoute } from "@/shared/navigation/role-navigation.js";
+import i18n from "@/i18n.js";
+import { applyLocale, hasStoredLocale } from "@/shared/services/locale.js";
 
 //resolver
 import {zodResolver} from "@primevue/forms/resolvers/zod";
@@ -18,7 +17,7 @@ import {z} from "zod";
 
 export default defineComponent({
   name: "signin",
-  components: {AuthForm, NavHeader, ParallaxDecoration, PvToast: Toast},
+  components: {AuthForm, NavHeader, ParallaxDecoration},
   data() {
     return {
       resolver: zodResolver(
@@ -55,8 +54,10 @@ export default defineComponent({
         const { data: user } = await this.usersService.getUserById(data.userId);
         localStorage.setItem('user_role', user.role);
         if (user.companyRoleId) localStorage.setItem('company_role_id', user.companyRoleId);
+        // First visit on this browser: use the language saved on the account
+        if (!hasStoredLocale()) applyLocale(i18n, user.language);
 
-        this.$router.push(this.$route.query.redirect || HOME_BY_ROLE[user.role] || '/dashboard');
+        this.$router.push(this.$route.query.redirect || getHomeRoute(user.role));
       } catch (error) {
         console.error('Error in sign in', error);
         clearSession();
@@ -83,7 +84,6 @@ export default defineComponent({
 </script>
 
 <template>
-  <pv-toast position="top-right" />
   <div class="sign-layout">
     <img src="@/assets/Support_SVG.svg" alt="Illustration of support" width="600" fetchpriority="high"/>
     <div class="form-layout">

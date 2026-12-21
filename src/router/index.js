@@ -6,6 +6,7 @@
 import {createRouter, createWebHistory} from "vue-router";
 import {nextTick} from "vue";
 import {hasSession} from "@/shared/services/http-common.js";
+import {getCurrentRole, getHomeRoute} from "@/shared/navigation/role-navigation.js";
 
 
 /**
@@ -21,6 +22,8 @@ const ProfileComponent = () => import("../users/pages/profile.component.vue");
 const MyIssuesComponent = () => import("../statistics/pages/my-issues-employee.component.vue");
 const HistoryComponent = () => import("../statistics/pages/history-it-page.component.vue");
 const DashboardComponent = () => import("../troubleshooting/pages/dashboard-page.component.vue");
+const ManageCompanyComponent = () => import("../company/pages/manage-company-page.component.vue");
+const CompanyMembersComponent = () => import("../company/pages/company-members-page.component.vue");
 const RecurrentPagesComponent = () => import("../statistics/pages/recurrent-issues-pages.vue");
 
 /**
@@ -33,7 +36,7 @@ const RecurrentPagesComponent = () => import("../statistics/pages/recurrent-issu
  * - meta: Additional metadata including page title
  */
 const routes = [
-    {   path: '/', redirect: '/dashboard' },
+    {   path: '/', redirect: () => getHomeRoute() },
     {   path: '/signIn', name: 'signIn',component: SignInComponent, meta: {title: 'SignIn'}},
     {   path: '/signUp', name: 'signUp',component: SignUpComponent, meta: {title: 'SignUp'}},
     {   path: '/report', name: 'Report Issue',component: ReportComponent, meta: {title: 'Report Issue'}},
@@ -41,6 +44,8 @@ const routes = [
     {   path: '/issues/reported', name: 'My Reported Issues',component: MyIssuesComponent, meta: {title: 'My Reported Issues'}},
     {   path: '/history', name: 'Issue History',component: HistoryComponent, meta: {title: 'History of Issues'}},
     {   path: '/dashboard', name: 'Dashboard',component: DashboardComponent, meta: {title: 'Dashboard'}},
+    {   path: '/manageCompany', name: 'Manage Company', component: ManageCompanyComponent, meta: {title: 'Manage Company', roles: ['IT_HEAD']}},
+    {   path: '/company/users', name: 'Company Users', component: CompanyMembersComponent, meta: {title: 'Company Users', roles: ['IT_HEAD']}},
     {   path: '/issues/assigned', name: 'Assigned Issues', component: DashboardComponent, props: { assignedOnly: true }, meta: {title: 'Assigned Issues'}},
     {   path: '/reports', name: 'Reports',component: ReportComponent, meta: {title: 'reports'}},
   {   path: '/recurrent', name: 'recurrent', component: RecurrentPagesComponent, meta: {title: 'Recurrent Issues'}},
@@ -79,6 +84,10 @@ router.beforeEach((to, from, next) => {
     // No session: go to sign-in and come back here afterwards
     if (!PUBLIC_ROUTES.includes(to.name) && !hasSession()) {
         return next({ name: 'signIn', query: to.fullPath !== '/' ? { redirect: to.fullPath } : {} });
+    }
+    // Pages limited to some roles: send everyone else to their home
+    if (to.meta.roles && !to.meta.roles.includes(getCurrentRole())) {
+        return next(getHomeRoute());
     }
     next();
 });

@@ -1,31 +1,51 @@
 <script lang="ts">
 import {defineComponent} from 'vue'
 import { severityConfig, statusConfig } from '../services/severity-configurations';
-import {Avatar as PvAvatar, Tag as PvTag, useToast} from "primevue";
-import Toast from 'primevue/toast';
-
+import {Avatar as PvAvatar, Tag as PvTag} from "primevue";
+import { IssueReportService } from "@/shared/services/report-api.service";
+import { UsersService, toPerson } from "@/shared/services/users-api.service";
+import { getCurrentRole, Roles } from "@/shared/navigation/role-navigation.js";
 
 export default defineComponent({
   name: "report-issue-card",
-  components: {PvTag, PvAvatar, Toast},
+  components: {PvTag, PvAvatar},
   props: {
     border: Boolean,
     issue: Object, //objeto clave - valor
     fullInformation: Boolean
   },
   data() {
-    return { severityConfig, statusConfig,isTakeIssueDisabled: false };
+    return { severityConfig, statusConfig, taking: false };
+  },
+  computed: {
+    // Only IT can take an issue, and only while it is open and nobody has it
+    canTake() {
+      return this.fullInformation && !!this.issue?.id && this.issue.status === 'open' && !this.issue.assignee
+          && [Roles.IT_MEMBER, Roles.IT_HEAD].includes(getCurrentRole());
+    }
   },
   methods:{
-    clickedTaken(){
-      this.isTakeIssueDisabled = true;
-      this.$toast.add({ severity: 'success', summary: this.$t(`card.toastIssueTake.takeIssue.issueTaken`), detail: this.$t(`card.toastIssueTake.takeIssue.issue`)+" "+this.issue.id+" "+this.$t(`card.toastIssueTake.takeIssue.issueTakenDesc`), life: 3000 });
+    async takeIssue(){
+      this.taking = true;
+      try {
+        await new IssueReportService().takeIssue(this.issue.id);
+        const me = await new UsersService().getCurrentUser().then(res => toPerson(res.data)).catch(() => null);
+        // The issue object is the one held by the page list, so rows, cards and counters update too
+        Object.assign(this.issue, { assignee: me, status: 'in_progress' });
+        this.$toast.add({ severity: 'success', summary: this.$t('card.toastIssueTake.takeIssue.issueTaken'),
+          detail: this.$t('card.toastIssueTake.takeIssue.issueTakenDesc', { title: this.issue.title }), life: 4000 });
+      } catch (e) {
+        console.error('Error taking issue', e);
+        this.$toast.add({ severity: 'error', summary: this.$t('card.toastIssueTake.error.summary'),
+          detail: this.$t('card.toastIssueTake.error.detail'), life: 5000 });
+      } finally {
+        this.taking = false;
+      }
     }}
 })
 </script>
 
 <template>
-  <Toast />
   <pv-card class="card"
            :class="{'no-border': border === false}">
 
@@ -46,13 +66,13 @@ export default defineComponent({
               <i class="pi pi-map-marker"></i>
               <p>{{ issue.screen }}</p>
             </div>
-            <div class="iconTextContainer">
+            <div class="iconTextContainer" v-if="issue.companyRole">
               <i class="pi pi-user"></i>
               <p>{{ issue.companyRole }}</p>
             </div>
           </div>
         </div>
-        <img style="" src="https://eq2imhfmrcc.exactdn.com/wp-content/uploads/2016/08/golden-retriever.jpg" width="300" alt="image" loading="lazy">
+        <img v-if="issue.imgUrl" :src="issue.imgUrl" width="300" alt="" loading="lazy">
       </div>
     </template>
     <template #footer >
@@ -72,8 +92,8 @@ export default defineComponent({
           <h4>{{$t("card.solvedAt")}}</h4>
           <p>{{issue.resolvedAt.toLocaleDateString($i18n.locale)}}</p>
         </div>
-        <div class="footerContainer" v-if="issue.status === 'open'" style="margin-top: 40px">
-          <pv-button :disabled="isTakeIssueDisabled" :label="$t(`card.takeIssue`)" severity="sucess" @click="clickedTaken()"></pv-button>
+        <div class="footerContainer" v-if="canTake" style="margin-top: 40px">
+          <pv-button icon="pi pi-check" :label="$t('card.takeIssue')" :loading="taking" @click="takeIssue()"></pv-button>
         </div>
       </div>
     </template>

@@ -6,6 +6,9 @@ import {severityConfig} from "@/shared/services/severity-configurations.js";
 import ReportIssueCard from "@/shared/components/report-issue-card.component.vue";
 import {IssueReportAssembler} from "@/shared/services/report-assembler.js";
 
+// The backend rejects shorter descriptions (400)
+const MIN_DESCRIPTION_CHARS = 30;
+
 
 export default {
   name: "full-stepper",
@@ -16,13 +19,14 @@ export default {
         title: '',
         description: '',
         url: '',
-        severity: {},
+        severity: null,
         screenResolved: null,
       },
-      //todo change url to service
-      uploadUrl: 'https://httpbin.org/post',
+      image: null,
+      imagePreview: null,
       value: '',
       maxCharsDesc: 3000,
+      minCharsDesc: MIN_DESCRIPTION_CHARS,
       maxCharsTitle: 100,
       screenResolved: null,
       submitting: false,
@@ -65,9 +69,9 @@ export default {
         description : formValues.description,
         screen : this.screenResolved?.name ?? '',
         url: formValues.url,
-        companyRole : "Advisor",
-        severity : formValues.severity.value,
-        imgUrl : 'https://preview.redd.it/pls-gib-to-me-facts-lore-about-miku-v0-sfbyk901c82d1.jpeg',
+        companyRole : '',
+        severity : formValues.severity?.value,
+        img_url : this.imagePreview,
         status : null,
         reporter : null,
         assignee : null,
@@ -95,15 +99,35 @@ export default {
         severity: this.formValues.severity?.value,
         issueScreenUrl: this.formValues.url,
         screenLocationId: this.screenResolved?.id ?? null,
-      });
+      }, this.image);
+      this.$toast.add({ severity: 'success', summary: this.$t('report.steps.3.success'),
+        detail: this.$t('report.steps.3.successDetail'), life: 4000 });
       this.$router.push('/issues/reported');
     } catch (e) {
       console.error('Error creating issue report', e);
       this.submitError = this.$t('report.steps.3.error');
+      this.$toast.add({ severity: 'error', summary: this.$t('report.steps.3.error'),
+        detail: this.$t(e.response?.status === 400 ? 'report.steps.3.errorInvalid' : e.response?.status === 503 ? 'report.steps.3.errorNoImages' : 'report.steps.3.errorRetry'), life: 6000 });
     } finally {
       this.submitting = false;
     }
+  },
+  // The image is sent together with the report, not uploaded on its own
+  onSelectImage(event) {
+    this.clearImage();
+    const file = event.files?.[0];
+    if (!file) return;
+    this.image = file;
+    this.imagePreview = URL.createObjectURL(file);
+  },
+  clearImage() {
+    if (this.imagePreview) URL.revokeObjectURL(this.imagePreview);
+    this.image = null;
+    this.imagePreview = null;
   }
+  },
+  beforeUnmount() {
+    this.clearImage();
   },
   computed: {
     titleLength() {
@@ -111,8 +135,9 @@ export default {
     },
 
     descPlainLength() {
+      // Visible text only: no tags, and entities like &nbsp; count as one character
       const html = this.formValues.description || '';
-      return html.replace(/<[^>]*>/g, '').trim().length;
+      return (new DOMParser().parseFromString(html, 'text/html').body.textContent || '').trim().length;
     },
 
     isOverLimit() {
@@ -122,7 +147,7 @@ export default {
     requiredFieldsFilled() {
       return (
           this.titleLength >= 3 &&
-          this.descPlainLength > 3 &&
+          this.descPlainLength >= this.minCharsDesc &&
           !!this.formValues.url &&
           !!this.formValues.severity &&
           !!this.formValues.url
@@ -188,6 +213,7 @@ export default {
 
                 <p class="counter tabular" :style="{ color: descPlainLength > maxCharsDesc ? 'var(--alert)' : undefined }">
                   {{ descPlainLength }} / {{ maxCharsDesc }} {{ $t('report.steps.1.characters') }}
+                  <span v-if="descPlainLength < minCharsDesc"> · {{ $t('report.steps.1.descMin', { n: minCharsDesc }) }}</span>
                 </p>
               </div>
 
@@ -224,9 +250,9 @@ export default {
         <div class="content">
           <pv-file-upload
               name="file"
-              :url="uploadUrl"
               mode="advanced"
-              :auto="true"
+              customUpload
+              :auto="false"
               :multiple="false"
               accept="image/png, image/jpeg"
               :maxFileSize="5 * 1024 * 1024"
@@ -235,8 +261,9 @@ export default {
               :uploadLabel="$t('report.steps.2.upload')"
               :cancelLabel="$t('report.steps.2.cancel')"
               :showUploadButton="false"
-              @upload="onUpload"
-              @error="onError"
+              @select="onSelectImage"
+              @remove="clearImage"
+              @clear="clearImage"
           >
             <template #empty>
               <div class="fileUpload">

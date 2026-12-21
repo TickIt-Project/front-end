@@ -21,6 +21,8 @@ http.interceptors.request.use((config) => {
     if (token && !isAuthRoute(config.url)) {
         config.headers.Authorization = `Bearer ${token}`;
     }
+    // A single language: the backend rejects requests whose Accept-Language lists more than 10 locales
+    config.headers['Accept-Language'] = localStorage.getItem('locale') || 'es';
     return config;
 });
 

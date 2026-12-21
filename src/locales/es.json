@@ -52,7 +52,9 @@
     "dashboard": "Panel",
     "assignedIssues": "Asignados a mí",
     "history": "Historial",
-    "recurrentIssues": "Recurrentes"
+    "recurrentIssues": "Recurrentes",
+    "manageCompany": "Empresa",
+    "companyUsers": "Usuarios"
   },
   "report": {
     "info": {
@@ -79,7 +81,8 @@
         "characters": "caracteres",
         "min3": " no puede tener menos de 3 caracteres",
         "max": " tiene un límite de ",
-        "url": "Formato de URL no válido"
+        "url": "Formato de URL no válido",
+        "descMin": "mínimo {n}"
       },
       "2": {
         "header": "Adjuntos",
@@ -91,7 +94,12 @@
       "3": {
         "header": "Revisar y enviar",
         "desc_text": "Revisa que todo esté correcto antes de enviarlo al equipo de TI.",
-        "error": "No se pudo enviar el reporte. Inténtalo de nuevo."
+        "error": "No se pudo enviar el reporte. Inténtalo de nuevo.",
+        "success": "Reporte enviado",
+        "successDetail": "El equipo de TI ya puede verlo.",
+        "errorInvalid": "Revisa los datos: la descripción necesita al menos 30 caracteres.",
+        "errorRetry": "Revisa tu conexión e inténtalo de nuevo.",
+        "errorNoImages": "Este servidor no admite imágenes por ahora. Quita la imagen del paso 2 y vuelve a enviar."
       }
     }
   },
@@ -132,6 +140,11 @@
         "IT_HEAD": "IT HEAD",
         "IT_MEMBER": "IT MEMBER",
         "EMPLOYEE": "EMPLEADO"
+      },
+      "language": "Idioma",
+      "languages": {
+        "es": "Español",
+        "en": "English"
       }
     }
   },
@@ -168,16 +181,20 @@
     "assignedMember": "Miembro de TI asignado",
     "status": "Estado",
     "solvedAt": "Resuelto el",
-    "takeIssue": "Tomar caso",
+    "takeIssue": "Tomar reporte",
     "toastIssueTake": {
       "takeIssue": {
-        "issueTaken": "Caso tomado",
+        "issueTaken": "Reporte tomado",
         "issue": "Caso",
-        "issueTakenDesc": "Lo tomaste correctamente"
+        "issueTakenDesc": "«{title}» ahora está asignado a ti y en progreso."
       },
       "detakeIssue": {
         "issuedeTaken": "Caso liberado",
         "issuedeTakenDesc": "Lo liberaste correctamente"
+      },
+      "error": {
+        "summary": "No se pudo tomar el reporte",
+        "detail": "Puede que otra persona lo haya tomado. Recarga e inténtalo de nuevo."
       }
     }
   },
@@ -233,11 +250,50 @@
     "clear": "Limpiar filtros",
     "noIssues": "No se encontraron reportes.",
     "viewDetails": "Ver detalle",
-    "unassigned": "Sin asignar"
+    "unassigned": "Sin asignar",
+    "loadError": "No se pudieron cargar los datos",
+    "loadErrorDetail": "Hubo un problema al conectar con el servidor. Recarga la página o inténtalo más tarde."
   },
   "severity": {
     "tooltip": {
       "all": "<b style='font-size:14px'>Bajo</b><br/><span style='font-size:12px'>Impacto mínimo. No afecta mi trabajo y puedo seguir con normalidad.</span><br/><br/><b style='font-size:14px'>Medio</b><br/><span style='font-size:12px'>Impacto moderado. Afecta mi trabajo, pero puedo seguir con algunas limitaciones.</span><br/><br/><b style='font-size:14px'>Alto</b><br/><span style='font-size:12px'>Impacto alto. Bloquea buena parte de mi trabajo y necesita atención pronto.</span><br/><br/><b style='font-size:14px'>Crítico</b><br/><span style='font-size:12px'>Impacto crítico. No puedo trabajar hasta que se resuelva.</span>"
     }
+  },
+  "manageCompany": {
+    "description": "Configura tu empresa, sus usuarios y las integraciones externas.",
+    "companyCode": "Código de empresa",
+    "companyCodeDescription": "Compártelo con tu equipo: lo usan para unirse a la empresa al registrarse.",
+    "copyCompanyCode": "Copiar código",
+    "copied": "Código copiado",
+    "copyError": "No se pudo copiar. Selecciónalo y cópialo a mano.",
+    "integrations": "Integraciones",
+    "connected": "Conectado",
+    "notLinked": "No vinculado",
+    "jiraDesc": "Crea tickets de Jira desde los reportes.",
+    "slackDesc": "Avisos de reportes nuevos en tus canales.",
+    "organizationManagement": "Gestión de la organización",
+    "companyUsers": "Usuarios de la empresa",
+    "companyUsersDesc": "Revisa quién tiene acceso y con qué rol.",
+    "usersCount": "{n} usuarios",
+    "issueCategories": "Categorías de reportes",
+    "issueCategoriesDesc": "Categorías, prioridades y SLA propios de tu empresa.",
+    "soon": "Próximamente",
+    "loadError": "No se pudieron cargar los datos de la empresa."
+  },
+  "userDirectory": {
+    "title": "Usuarios de la empresa",
+    "description": "Todas las personas con acceso a TickIT en tu empresa.",
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo",
+      "role": "Rol",
+      "joined": "Se unió"
+    },
+    "empty": "No se encontraron usuarios."
+  },
+  "roles": {
+    "EMPLOYEE": "Empleado",
+    "IT_MEMBER": "Miembro de TI",
+    "IT_HEAD": "Jefe de TI"
   }
 }

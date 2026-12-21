@@ -1,4 +1,5 @@
 import {IssueReportEntity} from "@/troubleshooting/model/report-entity.js";
+import {parseServerDate} from "@/shared/services/format-date.js";
 
 
 //here I use the t to translate directly here!
@@ -18,8 +19,8 @@ export class IssueReportAssembler {
             reportRaw.status,
             reportRaw.reporter,
             reportRaw.assignee ?? null,
-            reportRaw.resolvedAt ? new Date(reportRaw.resolvedAt) : null,
-            reportRaw.submittedAt ? new Date(reportRaw.submittedAt) : null,
+            parseServerDate(reportRaw.resolvedAt),
+            parseServerDate(reportRaw.submittedAt),
             reportRaw.ticketOption, //this is for jira
 
         )

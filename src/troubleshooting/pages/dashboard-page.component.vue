@@ -24,6 +24,7 @@ export default defineComponent({
           ? {title: this.$t('nav.assignedIssues'), sub: this.$t('dashboard.assignedSub')}
           : {title: this.$t('dashboard.info.title'), sub: ''},
       loading: true,
+      loadFailed: false,
       issues:[],
       statusOpt:[],
       severityOpt:[],
@@ -97,6 +98,8 @@ export default defineComponent({
       this.issues = this.reportAssembler.EntitiesFromResponse(res.data)
     }).catch((e) => {
       console.error('Error loading issues', e)
+      this.loadFailed = true
+      this.$toast.add({ severity: 'error', summary: this.$t('common.loadError'), detail: this.$t('common.loadErrorDetail'), life: 6000 })
     }).finally(() => {
       this.loading = false
     })
@@ -215,6 +218,7 @@ export default defineComponent({
       </ul>
     </template>
 
+    <p v-else-if="loadFailed" class="empty" role="alert">{{ $t('common.loadErrorDetail') }}</p>
     <p v-else class="empty">
       {{ issues.length ? $t('dashboard.noMatch') : (assignedOnly ? $t('dashboard.emptyAssigned') : $t('dashboard.empty')) }}
     </p>
@@ -334,12 +338,6 @@ export default defineComponent({
   outline-offset: 1px;
 }
 
-/* Space between the toolbar and the results */
-.queue,
-.grid,
-.empty {
-  margin-top: 1.25rem;
-}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -430,5 +428,12 @@ export default defineComponent({
   background: var(--surface);
   border: 1px dashed var(--line);
   border-radius: 8px;
+}
+
+/* Space between the toolbar and the results (last, so `.grid { margin: 0 }` does not cancel it) */
+.queue,
+.grid,
+.empty {
+  margin-top: 1.25rem;
 }
 </style>

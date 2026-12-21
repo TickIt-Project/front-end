@@ -1,21 +1,30 @@
 <script lang="ts">
+import { getNavItems } from "@/shared/navigation/role-navigation.js";
+
 export default {
   name: "nav-header",
   props: {
-    items: Array, //label, route
+    items: Array, //label, route; only used when no role is stored
+  },
+  computed: {
+    // Tabs depend on the signed-in role, so every page (profile included) shows the same ones
+    navItems() {
+      const byRole = getNavItems(this.$t);
+      return byRole.length ? byRole : (this.items ?? []);
+    }
   }
 }
 </script>
 
 <template>
   <header class="site-header">
-    <router-link to="/dashboard" class="brand" aria-label="TickIT">
+    <router-link to="/" class="brand" aria-label="TickIT">
       <img src="@/assets/TickIT_Logo.svg" alt="" width="26" height="26">
       <span>TickIT</span>
     </router-link>
 
-    <nav v-if="items?.length" :aria-label="$t('nav.dashboard')">
-      <router-link v-for="item in items" :key="item.route" :to="item.route" class="nav-link">
+    <nav v-if="navItems.length" :aria-label="$t('nav.dashboard')">
+      <router-link v-for="item in navItems" :key="item.route" :to="item.route" class="nav-link">
         {{ item.label }}
       </router-link>
     </nav>

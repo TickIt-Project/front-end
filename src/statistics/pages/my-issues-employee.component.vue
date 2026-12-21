@@ -34,6 +34,7 @@ export default defineComponent({
       ],
       issues:[],
       loading: true,
+      loadFailed: false,
 
       reportAssembler: new IssueReportAssembler(),
       usersService: new UsersService(),
@@ -69,7 +70,7 @@ export default defineComponent({
     });
     this.reportService.getIssuesReportedBy().then((res) => {
       this.issues= this.reportAssembler.EntitiesFromResponse(res.data)
-    }).catch((e) => console.error('Error loading issues', e)).finally(() => { this.loading = false; })
+    }).catch((e) => { console.error('Error loading issues', e); this.loadFailed = true; this.$toast.add({ severity: 'error', summary: this.$t('common.loadError'), detail: this.$t('common.loadErrorDetail'), life: 6000 }) }).finally(() => { this.loading = false; })
   }
 })
 </script>
@@ -84,6 +85,7 @@ export default defineComponent({
       :fields="fields"
       :issues="issues"
           :loading="loading"
+          :empty-text="loadFailed ? $t('common.loadErrorDetail') : undefined"
       ></template-table>
     </div>
   </div>

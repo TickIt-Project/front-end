@@ -1,10 +1,18 @@
 <script>
 import 'primeicons/primeicons.css'
+// Same package as ToastService in main.js, so both share one event bus
+import { Toast } from "primevue";
+
+export default {
+  components: { PvToast: Toast },
+}
 </script>
 
 <template>
 
   <!-- Focus target after each route change (tabindex -1: focusable from code, not by Tab) -->
+  <!-- One toast for the whole app, so a message stays visible after navigating -->
+  <pv-toast position="top-right" />
   <main id="main-content" tabindex="-1">
     <router-view/>
   </main>

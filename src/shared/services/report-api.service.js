@@ -113,4 +113,14 @@ export class IssueReportService {
     updateIssueStatus(issueId, status) {
         return http.patch(`/issue-reports/${issueId}/status`, { status: toBackendEnum(status) });
     }
+
+    assignIssue(issueId, assigneeId) {
+        return http.patch(`/issue-reports/${issueId}/assignee`, { assigneeId });
+    }
+
+    /** Assign the issue to the signed-in user and move it to "in progress". */
+    async takeIssue(issueId, userId = localStorage.getItem('user_id')) {
+        await this.assignIssue(issueId, userId);
+        await this.updateIssueStatus(issueId, 'in_progress');
+    }
 }
