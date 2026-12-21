@@ -19,9 +19,21 @@ export default defineComponent({
 <template>
 <nav-header :items = items></nav-header>
   <title-subtitle :info = info></title-subtitle>
-  <full-stepper style="margin-left: 2em"></full-stepper>
+  <div class="report-page app-canvas">
+    <full-stepper></full-stepper>
+  </div>
 </template>
 
 <style scoped>
-
+.report-page {
+  max-width: 1200px;
+  margin: 0 auto 3rem;
+  padding: 0 2rem;
+}
+.report-page :deep(.p-stepper) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+}
 </style>

@@ -6,6 +6,9 @@ import {severityConfig} from "@/shared/services/severity-configurations.js";
 import ReportIssueCard from "@/shared/components/report-issue-card.component.vue";
 import {IssueReportAssembler} from "@/shared/services/report-assembler.js";
 
+// The backend rejects shorter descriptions (400)
+const MIN_DESCRIPTION_CHARS = 30;
+
 
 export default {
   name: "full-stepper",
@@ -16,14 +19,18 @@ export default {
         title: '',
         description: '',
         url: '',
-        severity: {},
+        severity: null,
         screenResolved: null,
       },
-      //todo change url to service
-      uploadUrl: 'https://httpbin.org/post',
+      image: null,
+      imagePreview: null,
       value: '',
       maxCharsDesc: 3000,
+      minCharsDesc: MIN_DESCRIPTION_CHARS,
       maxCharsTitle: 100,
+      screenResolved: null,
+      submitting: false,
+      submitError: '',
       reportService: new IssueReportService(),
       reportAssembler: new IssueReportAssembler(),
       /**
@@ -60,11 +67,11 @@ export default {
         companyId : null,
         title : formValues.title,
         description : formValues.description,
-        screen : this.screenResolved,
+        screen : this.screenResolved?.name ?? '',
         url: formValues.url,
-        companyRole : "Advisor",
-        severity : formValues.severity.value,
-        imgUrl : 'https://preview.redd.it/pls-gib-to-me-facts-lore-about-miku-v0-sfbyk901c82d1.jpeg',
+        companyRole : '',
+        severity : formValues.severity?.value,
+        img_url : this.imagePreview,
         status : null,
         reporter : null,
         assignee : null,
@@ -72,22 +79,55 @@ export default {
         submittedAt : null,
         ticketOption : false}
     );
-      console.log(formValues);
-      console.log(report);
       return report;
   },
   async convertScreen(url){
     const parts = url.replace(/^https?:\/\//, '').split('/');
     const screenPartUrl = parts[1]?.toLowerCase() ?? ''
-    let screenName = await this.reportService.getScreenLocationByName(screenPartUrl)
-
-    if(screenName!= null){
-      return screenName;
+    // { id, name } of a known screen of the company; otherwise just the url segment as name
+    const location = await this.reportService.getScreenLocationByName(screenPartUrl).catch(() => null)
+    return location ?? { id: null, name: screenPartUrl }
+  },
+  async submitReport(){
+    if (!this.formIsValid || this.submitting) return;
+    this.submitting = true;
+    this.submitError = '';
+    try {
+      await this.reportService.createIssueReport({
+        title: this.formValues.title.trim(),
+        description: this.formValues.description,
+        severity: this.formValues.severity?.value,
+        issueScreenUrl: this.formValues.url,
+        screenLocationId: this.screenResolved?.id ?? null,
+      }, this.image);
+      this.$toast.add({ severity: 'success', summary: this.$t('report.steps.3.success'),
+        detail: this.$t('report.steps.3.successDetail'), life: 4000 });
+      this.$router.push('/issues/reported');
+    } catch (e) {
+      console.error('Error creating issue report', e);
+      this.submitError = this.$t('report.steps.3.error');
+      this.$toast.add({ severity: 'error', summary: this.$t('report.steps.3.error'),
+        detail: this.$t(e.response?.status === 400 ? 'report.steps.3.errorInvalid' : e.response?.status === 503 ? 'report.steps.3.errorNoImages' : 'report.steps.3.errorRetry'), life: 6000 });
+    } finally {
+      this.submitting = false;
     }
-    else{
-      return screenPartUrl
-    }
+  },
+  // The image is sent together with the report, not uploaded on its own
+  onSelectImage(event) {
+    this.clearImage();
+    const file = event.files?.[0];
+    if (!file) return;
+    this.image = file;
+    this.imagePreview = URL.createObjectURL(file);
+  },
+  clearImage() {
+    if (this.imagePreview) URL.revokeObjectURL(this.imagePreview);
+    this.image = null;
+    this.imagePreview = null;
   }
+  },
+  beforeUnmount() {
+    this.clearImage();
   },
   computed: {
     titleLength() {
@@ -95,8 +135,9 @@ export default {
     },
 
     descPlainLength() {
+      // Visible text only: no tags, and entities like &nbsp; count as one character
       const html = this.formValues.description || '';
-      return html.replace(/<[^>]*>/g, '').trim().length;
+      return (new DOMParser().parseFromString(html, 'text/html').body.textContent || '').trim().length;
     },
 
     isOverLimit() {
@@ -106,7 +147,7 @@ export default {
     requiredFieldsFilled() {
       return (
           this.titleLength >= 3 &&
-          this.descPlainLength > 3 &&
+          this.descPlainLength >= this.minCharsDesc &&
           !!this.formValues.url &&
           !!this.formValues.severity &&
           !!this.formValues.url
@@ -140,23 +181,23 @@ export default {
         <div class="content">
           <div class="formContainer">
             <div class="formContainer" v-for="field in fields" :key="field.name">
-              <pv-float-label v-if="field.type === 'text'" variant="on" required>
+              <div v-if="field.type === 'text'" class="field">
+                <label :for="field.name">{{ field.label }}</label>
                 <pv-input-text
                     :id="field.name"
                     v-model="formValues[field.name]"
-                    :placeholder="field.placeholder"
+                    :type="field.name === 'url' ? 'url' : 'text'"
+                    :placeholder="field.name === 'url' ? 'https://' : undefined"
                     fluid
-                    :maxlength="field.name === 'name' ? 100 : undefined"
+                    :maxlength="field.name === 'title' ? maxCharsTitle : undefined"
                 />
-                <label :for="field.name">{{ field.label }}</label>
-              </pv-float-label>
+              </div>
 
-
-              <div v-if="field.type === 'editor'">
+              <div v-if="field.type === 'editor'" class="field">
                 <label class="editorLabel" :for="field.name">{{ field.label }}</label>
                 <pv-editor
                     v-model="formValues[field.name]"
-                    editorStyle="height: 45vh; overflow-y: auto;">
+                    editorStyle="height: 14rem; overflow-y: auto;">
                     <template v-slot:toolbar>
                       <span class="ql-formats">
                           <button v-pv-tooltip.bottom="'Bold'" class="ql-bold"></button>
@@ -170,37 +211,30 @@ export default {
                     </template>
                 </pv-editor>
 
-                <p :style="{ color: descPlainLength > maxCharsDesc ? 'red' : 'inherit' }">
+                <p class="counter tabular" :style="{ color: descPlainLength > maxCharsDesc ? 'var(--alert)' : undefined }">
                   {{ descPlainLength }} / {{ maxCharsDesc }} {{ $t('report.steps.1.characters') }}
+                  <span v-if="descPlainLength < minCharsDesc"> · {{ $t('report.steps.1.descMin', { n: minCharsDesc }) }}</span>
                 </p>
               </div>
 
-              <pv-float-label v-if="field.type === 'select'" variant="on">
-                <!-- Wrapper para select + icon -->
-                <div class="select-with-tooltip">
-                  <pv-select
-                      v-model="formValues[field.name]"
-                      :editable="field.editable"
-                      class="select"
-                      :options="field.options"
-                      optionLabel="label"
-                      :inputId="field.name"
-                  />
-
+              <div v-if="field.type === 'select'" class="field">
+                <label :for="field.name">
+                  {{ field.label }}
                   <i
                       v-if="field.name === 'severity'"
                       class="pi pi-info-circle severity-info"
-                      v-tooltip="{
-    value: $t('severity.tooltip.all'),
-    escape: false
-  }"
+                      v-tooltip="{ value: $t('severity.tooltip.all'), escape: false }"
                   />
-                </div>
-
-                <label :for="field.name">
-                  {{ field.label }}
                 </label>
-              </pv-float-label>
+                <pv-select
+                    v-model="formValues[field.name]"
+                    :editable="field.editable"
+                    class="select"
+                    :options="field.options"
+                    optionLabel="label"
+                    :inputId="field.name"
+                />
+              </div>
 
             </div>
           </div>
@@ -216,9 +250,9 @@ export default {
         <div class="content">
           <pv-file-upload
               name="file"
-              :url="uploadUrl"
               mode="advanced"
-              :auto="true"
+              customUpload
+              :auto="false"
               :multiple="false"
               accept="image/png, image/jpeg"
               :maxFileSize="5 * 1024 * 1024"
@@ -227,8 +261,9 @@ export default {
               :uploadLabel="$t('report.steps.2.upload')"
               :cancelLabel="$t('report.steps.2.cancel')"
               :showUploadButton="false"
-              @upload="onUpload"
-              @error="onError"
+              @select="onSelectImage"
+              @remove="clearImage"
+              @clear="clearImage"
           >
             <template #empty>
               <div class="fileUpload">
@@ -253,8 +288,9 @@ export default {
           </div>
           <div class="buttons">
             <pv-button :label="$t('report.steps.buttons.back')" severity="secondary" @click="activateCallback('2')" />
-            <pv-button :label="$t('report.steps.buttons.submit')"/>
+            <pv-button :label="$t('report.steps.buttons.submit')" :loading="submitting" @click="submitReport"/>
           </div>
+          <p v-if="submitError" class="submit-error" role="alert">{{ submitError }}</p>
         </pv-step-panel>
     </pv-step-item>
   </pv-stepper>
@@ -264,58 +300,56 @@ export default {
 
 .fileUpload i{
   border-radius: 50%;
-  border: 3px solid;
-  padding: 4vh;
-  font-size: 5vh;
-  color: gray;
+  border: 2px solid var(--line);
+  padding: 1.5rem;
+  font-size: 2rem;
+  color: var(--muted);
 }
 .fileUpload{
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
+  color: var(--muted);
 }
 .buttons{
-  margin-top: 2vh ;
+  margin-top: 1.5rem;
   display: flex;
-  gap: 1rem;
-}
-.content{
-  max-height: 66vh;
+  gap: 0.75rem;
 }
 .formContainer{
-  max-width: 80%;
-  max-height: inherit;
+  max-width: 640px;
   display: flex;
-  gap: 2vh;
-  column-gap: 5vh;
-  margin-left: 1vh;
   flex-direction: column;
-  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+.field{
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.field label, .editorLabel{
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--ink);
 }
 .select{
   width: 100%;
 }
-.editorLabel{
-  color: darkslategray;
-  font-weight: 500;
+.submit-error{
+  margin: 0.75rem 0 0;
+  color: #b91c1c;
+  font-weight: 600;
 }
-
-p{
-  font-size: 15px;
+.counter{
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
-
-.select-with-tooltip {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 .severity-info {
-  color: #6b7280;
-  cursor: pointer;
-  font-size: 1rem;
-  position: absolute;
-  left: 102%;
+  margin-left: 0.35rem;
+  color: var(--muted);
+  cursor: help;
+  font-size: 0.85rem;
 }
 </style>

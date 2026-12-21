@@ -35,6 +35,8 @@ export default defineComponent({
         { key: "resolvedAt", title: this.$t('statistics.fields.resolvedAt'), type: "date" }
       ],
       issues:[],
+      loading: true,
+      loadFailed: false,
 
       reportAssembler: new IssueReportAssembler(),
       usersService: new UsersService(),
@@ -67,7 +69,7 @@ export default defineComponent({
         }));
       }
     });
-    this.reportService.getScreenLocationByName().then((res) => {
+    this.reportService.getScreenLocationNames().then((res) => {
       const assignedToField = this.fields.find(f => f.key === "screen");
       if (assignedToField) {
         assignedToField.options = res.data.map((opt: any) => ({
@@ -78,21 +80,22 @@ export default defineComponent({
     });
     this.reportService.getIssuesByCompanyId().then((res) => {
       this.issues= this.reportAssembler.EntitiesFromResponse(res.data)
-      console.log(this.issues)
-    })
+    }).catch((e) => { console.error('Error loading issues', e); this.loadFailed = true; this.$toast.add({ severity: 'error', summary: this.$t('common.loadError'), detail: this.$t('common.loadErrorDetail'), life: 6000 }) }).finally(() => { this.loading = false; })
   }
 })
 </script>
 
 <template>
   <nav-header :items="items"></nav-header>
-  <title-subtitle :info = info></title-subtitle>
-  <div style="display: flex; justify-content: center">
-    <div style="width: 97%">
+  <title-subtitle :info = info wide></title-subtitle>
+  <div class="app-canvas" style="max-width: 1600px; margin: 0 auto 3rem; padding: 0 2rem">
+    <div>
       <template-table
           :filters="filters"
           :fields="fields"
           :issues="issues"
+          :loading="loading"
+          :empty-text="loadFailed ? $t('common.loadErrorDetail') : undefined"
       ></template-table>
     </div>
   </div>

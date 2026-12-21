@@ -1,8 +1,8 @@
 {
   "auth": {
-    "placeholders":{
+    "placeholders": {
       "name": "Enter your name",
-      "email": "Enter your email",
+      "email": "you{'@'}company.com",
       "password": "Enter your password",
       "companyId": "Enter the ID of the company"
     },
@@ -12,18 +12,17 @@
       "companyId": "Company ID",
       "password": "Password"
     },
-    "welcome_title": "Welcome to",
+    "welcome_title": "Welcome to ",
     "signup": {
-        "messages": {
-          "email": "Enter a valid email",
-          "name": {
-            "min": "Name must have at least 3 characters",
-            "max": "Name must be under 15 characters"
-          },
-          "companyId": "Enter a valid company ID",
-          "password": "Password must have at least 8 characters"
-
+      "messages": {
+        "email": "Enter a valid email",
+        "name": {
+          "min": "Name must have at least 3 characters",
+          "max": "Name must be under 15 characters"
         },
+        "companyId": "Enter a valid company ID",
+        "password": "Password must have at least 8 characters"
+      },
       "already_registered": "Already registered?",
       "sign_in": "Sign in to your account",
       "button": "Create an account",
@@ -34,14 +33,17 @@
       "messages": {
         "email": "Invalid email",
         "password": "Invalid password",
-        "notFound": "No matching account found or incorrect password."
+        "notFound": "No matching account found or incorrect password.",
+        "badCredentials": "Wrong email or password",
+        "badCredentialsDetail": "Check your details and try again.",
+        "server": "We could not reach the server",
+        "serverDetail": "Try again in a few seconds."
       },
       "notRegistered": "Not registered yet?",
       "signUp": "Sign up to TickIT",
       "button": "Sign in",
       "slackButton": "Sign in with Slack",
       "welcome_message": "Let’s solve something today."
-
     }
   },
   "nav": {
@@ -50,7 +52,9 @@
     "dashboard": "Dashboard",
     "assignedIssues": "Assigned Issues",
     "history": "History",
-    "recurrentIssues": "Recurrent Issues"
+    "recurrentIssues": "Recurrent Issues",
+    "manageCompany": "Company",
+    "companyUsers": "Users"
   },
   "report": {
     "info": {
@@ -77,7 +81,8 @@
         "characters": "characters",
         "min3": " cannot be less than 3 characters",
         "max": " character limit is ",
-        "url": "Invalid URL format"
+        "url": "Invalid URL format",
+        "descMin": "at least {n}"
       },
       "2": {
         "header": "Attachments",
@@ -88,15 +93,59 @@
       },
       "3": {
         "header": "Review & Submit",
-        "desc_text": "Make sure the information is correct before sending it to the IT team."
+        "desc_text": "Make sure the information is correct before sending it to the IT team.",
+        "error": "Could not send the report. Try again.",
+        "success": "Issue sent",
+        "successDetail": "The IT team can see it now.",
+        "errorInvalid": "Check the details: the description needs at least 30 characters.",
+        "errorRetry": "Check your connection and try again.",
+        "errorNoImages": "This server does not accept images for now. Remove the image in step 2 and send again."
       }
-
     }
   },
   "user": {
     "fields": {
       "name": "Name",
-      "email": "Email"
+      "email": "Email",
+      "role": "Role",
+      "company": "Company"
+    },
+    "title": "Profile",
+    "subtitle": "Your account details. Click a field to edit it.",
+    "changePassword": "Change password",
+    "changePhoto": "Change profile photo",
+    "badge": {
+      "editProfile": "Edit profile",
+      "save": "Save",
+      "cancel": "Cancel",
+      "username": "Username",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the new password",
+      "saved": "Profile updated",
+      "passwordSaved": "Password updated",
+      "photoSaved": "Photo updated",
+      "errors": {
+        "save": "Could not save. Try again.",
+        "wrongPassword": "The current password is not correct.",
+        "short": "The new password must have at least 8 characters.",
+        "mismatch": "The new passwords do not match.",
+        "same": "The new password must be different from the current one.",
+        "name": "The name must have at least 3 characters.",
+        "email": "Enter a valid email.",
+        "notSupported": "El backend todavía no permite cambiar el nombre ni el correo."
+      },
+      "roles": {
+        "IT_HEAD": "IT HEAD",
+        "IT_MEMBER": "IT MEMBER",
+        "EMPLOYEE": "EMPLOYEE"
+      },
+      "language": "Language",
+      "languages": {
+        "es": "Español",
+        "en": "English"
+      }
     }
   },
   "statistics": {
@@ -110,7 +159,7 @@
       "it": {
         "info": {
           "title": "History",
-          "sub": "All closed issues"
+          "sub": "Every issue reported in your company"
         }
       }
     },
@@ -132,17 +181,20 @@
     "assignedMember": "Assigned IT member",
     "status": "Status",
     "solvedAt": "Solved At",
-    "takeIssue": "Take Issue",
-    "toastIssueTake":{
+    "takeIssue": "Take issue",
+    "toastIssueTake": {
       "takeIssue": {
-        "issueTaken":"Issue Taken",
+        "issueTaken": "Issue taken",
         "issue": "Issue",
-        "issueTakenDesc": "Taken Succesfully"
+        "issueTakenDesc": "“{title}” is now assigned to you and in progress."
       },
-
       "detakeIssue": {
-        "issuedeTaken":"Issue Taken",
+        "issuedeTaken": "Issue Taken",
         "issuedeTakenDesc": "Taken Succesfully"
+      },
+      "error": {
+        "summary": "Could not take the issue",
+        "detail": "Someone else may have taken it. Reload and try again."
       }
     }
   },
@@ -151,22 +203,97 @@
     "in_progress": "In Progress",
     "on_hold": "On Hold",
     "closed": "Closed",
-
     "critical": "Critical",
     "high": "High",
     "medium": "Medium",
-    "low": "Low"
+    "low": "Low",
+    "cancelled": "Cancelled"
   },
   "dashboard": {
     "info": {
       "title": "Dashboard"
     },
     "summary": "Summary",
-    "seeMore": "See More"
+    "seeMore": "See More",
+    "empty": "No issues yet. New reports will show up here.",
+    "count": "{n} de {total} reportes, ordenados por severidad",
+    "filters": {
+      "search": "Search by title",
+      "severity": "Severity",
+      "assignment": "Owner",
+      "all": "All",
+      "taken": "Taken",
+      "unassigned": "Unassigned",
+      "clear": "Clear filters",
+      "status": "Filter by status",
+      "statusLabel": "Estado"
+    },
+    "view": {
+      "label": "View",
+      "rows": "Rows",
+      "cards": "Cards"
+    },
+    "columns": {
+      "severity": "Severity",
+      "issue": "Issue",
+      "status": "Status",
+      "assignee": "Owner",
+      "submitted": "Reported"
+    },
+    "takenBy": "Taken by",
+    "noMatch": "No issues match the filters.",
+    "assignedSub": "The issues you are working on",
+    "emptyAssigned": "You have no assigned issues right now."
   },
   "severity": {
     "tooltip": {
       "all": "<b style='font-size:14px'>Low</b><br/><span style='font-size:12px'>Minimal impact. The issue does not affect my work and I can continue normally.</span><br/><br/><b style='font-size:14px'>Medium</b><br/><span style='font-size:12px'>Moderate impact. The issue affects my work, but I can still continue with some limitations.</span><br/><br/><b style='font-size:14px'>High</b><br/><span style='font-size:12px'>High impact. The issue significantly blocks my work and requires prompt attention.</span><br/><br/><b style='font-size:14px'>Critical</b><br/><span style='font-size:12px'>Critical impact. I cannot continue my work at all until this issue is resolved.</span>"
     }
+  },
+  "common": {
+    "cancel": "Close",
+    "clear": "Clear filters",
+    "noIssues": "No issues found.",
+    "viewDetails": "View details",
+    "unassigned": "Unassigned",
+    "loadError": "Could not load the data",
+    "loadErrorDetail": "There was a problem reaching the server. Reload the page or try again later."
+  },
+  "manageCompany": {
+    "description": "Set up your company, its users and external integrations.",
+    "companyCode": "Company code",
+    "companyCodeDescription": "Share it with your team: they use it to join the company when they sign up.",
+    "copyCompanyCode": "Copy code",
+    "copied": "Code copied",
+    "copyError": "Could not copy. Select it and copy it by hand.",
+    "integrations": "Integrations",
+    "connected": "Connected",
+    "notLinked": "Not linked",
+    "jiraDesc": "Create Jira tickets from issue reports.",
+    "slackDesc": "New-issue alerts in your channels.",
+    "organizationManagement": "Organization management",
+    "companyUsers": "Company users",
+    "companyUsersDesc": "See who has access and with which role.",
+    "usersCount": "{n} users",
+    "issueCategories": "Issue categories",
+    "issueCategoriesDesc": "Your own categories, priorities and SLAs.",
+    "soon": "Coming soon",
+    "loadError": "Could not load the company data."
+  },
+  "userDirectory": {
+    "title": "Company users",
+    "description": "Everyone in your company with access to TickIT.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "joined": "Joined"
+    },
+    "empty": "No users found."
+  },
+  "roles": {
+    "EMPLOYEE": "Employee",
+    "IT_MEMBER": "IT member",
+    "IT_HEAD": "IT head"
   }
 }

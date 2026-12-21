@@ -3,41 +3,49 @@ import axios from "axios";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 /**
- * @fileoverview HTTP client configuration using axios
- * @module http
+ * Axios instance for the TickIT backend.
+ * Sends the JWT saved at sign-in and sends the user back to sign-in when it expires.
  */
-
-/**
- * Configured axios instance for making HTTP requests
- * @const {import('axios').AxiosInstance}
- * @description Creates a pre-configured axios instance with base URL and default headers
- * @property {string} baseURL - The base URL for all requests from environment variable
- * @property {Object} headers - Default headers for all requests
- * @property {string} headers.Content-Type - Sets JSON as the default content type
- * @property {string} headers.Access-Control-Allow-Origin - CORS header to allow all origins
- */
-
 export const http = axios.create({
     baseURL: API_BASE_URL,
     headers: {
         "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
     },
 });
 
-/* http.interceptors.request.use(
-    (config) => {
-        const token = localStorage.getItem("token");
+const isAuthRoute = (url = '') =>
+    url.includes("authentication/sign-in") || url.includes("authentication/sign-up");
 
-        /* const isAuthRoute = config.url.includes("/Authorization/sign-in") || config.url.includes("/Authorization/sign-up");
+http.interceptors.request.use((config) => {
+    const token = localStorage.getItem("auth_token");
+    if (token && !isAuthRoute(config.url)) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    // A single language: the backend rejects requests whose Accept-Language lists more than 10 locales
+    config.headers['Accept-Language'] = localStorage.getItem('locale') || 'es';
+    return config;
+});
 
-        if (token && !isAuthRoute*) {
-            config.headers.Authorization = `Bearer ${token}`;
+http.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        // Expired or invalid token: clear the session and go to sign-in
+        if (error.response?.status === 401 && !isAuthRoute(error.config?.url)) {
+            clearSession();
+            if (!location.pathname.toLowerCase().startsWith('/signin')) {
+                location.assign('/signIn');
+            }
         }
+        return Promise.reject(error);
+    }
+);
 
+export const SESSION_KEYS = ['auth_token', 'user_id', 'company_id', 'company_role_id', 'user_role'];
 
-        return config;
-    },
-    (error) => Promise.reject(error)
+export function clearSession() {
+    SESSION_KEYS.forEach(k => localStorage.removeItem(k));
+}
 
-);*/
+export function hasSession() {
+    return !!localStorage.getItem('auth_token');
+}

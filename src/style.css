@@ -1,4 +1,5 @@
 :root {
+    /* Original tokens (sign-in, sign-up, profile) */
     --contrast-dark-blue: #202C38;
     --contrast-blue: #2A537D;
     --bright-blue: #0B74BD;
@@ -6,4 +7,22 @@
 
     --contrast-gray: #434343;
     --pastel-cyan: #F1F6F8;
+
+    /* Redesign tokens (dashboard, history, report) */
+    --bg: #F4F6F8;          /* page canvas */
+    --surface: #FFFFFF;     /* cards, tables, header */
+    --ink: #17212B;         /* text and titles */
+    --muted: #5B6673;       /* metadata */
+    --line: #DCE2E8;        /* borders */
+    --brand: #1F5F99;       /* links, primary actions, active nav */
+    --alert: #C2410C;       /* critical / high severity only */
+}
+
+/* Gray canvas only on the redesigned pages; the others keep their white background */
+body:has(.app-canvas) {
+    background: var(--bg);
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
 }
