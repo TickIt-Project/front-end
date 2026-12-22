@@ -32,3 +32,30 @@ body:has(.app-canvas) {
   background: #1F5F99;
   color: #FFFFFF;
 }
+
+/* One content column for every screen: same width (1200px) and same left edge as the page title */
+.page-body {
+  max-width: 1200px;
+  margin: 0 auto 3rem;
+  padding: 0 2rem;
+  box-sizing: content-box;
+}
+
+/* Severity tags: all the same width, text centered */
+.p-tag {
+  min-width: 4.75rem;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* Keep room for the scrollbar on every screen, so titles do not shift between short and long pages */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* The description editor (Quill) brings its own Helvetica */
+.ql-toolbar,
+.ql-container,
+.ql-editor {
+  font-family: "Inter", sans-serif !important;
+}

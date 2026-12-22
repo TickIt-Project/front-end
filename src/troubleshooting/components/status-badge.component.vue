@@ -24,8 +24,8 @@ export default defineComponent({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Same width for every status, so the column lines up */
-  min-width: 8.25rem;
+  /* Exactly the same width for every status, so the column lines up */
+  width: 8.5rem;
   box-sizing: border-box;
   gap: 0.4rem;
   padding: 0.2rem 0.6rem;

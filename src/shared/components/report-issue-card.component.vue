@@ -3,20 +3,26 @@ import {defineComponent} from 'vue'
 import { severityConfig, statusConfig } from '../services/severity-configurations';
 import {Avatar as PvAvatar, Tag as PvTag} from "primevue";
 import StatusBadge from "@/troubleshooting/components/status-badge.component.vue";
+import AssigneeChip from "@/troubleshooting/components/assignee-chip.component.vue";
+import { relativeDate, shortDate } from "@/shared/services/format-date";
 import { IssueReportService } from "@/shared/services/report-api.service";
 import { UsersService, toPerson } from "@/shared/services/users-api.service";
 import { getCurrentRole, Roles } from "@/shared/navigation/role-navigation.js";
 
 export default defineComponent({
   name: "report-issue-card",
-  components: {PvTag, PvAvatar, StatusBadge},
+  components: {PvTag, PvAvatar, StatusBadge, AssigneeChip},
+  emits: ['close'],
   props: {
     border: Boolean,
     issue: Object, //objeto clave - valor
-    fullInformation: Boolean
+    fullInformation: Boolean,
+    // Shown in a dialog: adds the close button
+    closable: Boolean
   },
   data() {
-    return { severityConfig, statusConfig, taking: false };
+    return { severityConfig, statusConfig, taking: false, savingStatus: false,
+      statusOptions: ['open', 'in_progress', 'on_hold', 'closed', 'cancelled'] };
   },
   computed: {
     // The editor can save spaces as &nbsp;, which glues a whole paragraph into one "word" and breaks it mid-word
@@ -24,12 +30,46 @@ export default defineComponent({
       return (this.issue?.description ?? '').replace(/&nbsp;|\u00a0/g, ' ');
     },
     // Only IT can take an issue, and only while it is open and nobody has it
+    hasImage() {
+      return !!this.issue?.imgUrl;
+    },
+    reporterName() {
+      return typeof this.issue?.reporter === 'object' ? this.issue.reporter?.name : '';
+    },
+    // The person who has the issue, or the IT head, can move it to another status
+    canChangeStatus() {
+      if (!this.fullInformation || !this.issue?.id || !this.issue.assignee) return false;
+      const role = getCurrentRole();
+      if (role === Roles.IT_HEAD) return true;
+      return role === Roles.IT_MEMBER && (!this.issue.assignee.id || this.issue.assignee.id === localStorage.getItem('user_id'));
+    },
     canTake() {
       return this.fullInformation && !!this.issue?.id && this.issue.status === 'open' && !this.issue.assignee
           && [Roles.IT_MEMBER, Roles.IT_HEAD].includes(getCurrentRole());
     }
   },
   methods:{
+    async changeStatus(status){
+      if (!status || status === this.issue.status) return;
+      const previous = this.issue.status;
+      this.savingStatus = true;
+      try {
+        await new IssueReportService().updateIssueStatus(this.issue.id, status);
+        // Same object as the page list: rows, cards and counters follow
+        Object.assign(this.issue, { status, resolvedAt: status === 'closed' ? new Date() : null });
+        this.$toast.add({ severity: 'success', summary: this.$t('card.statusChange.done'),
+          detail: this.$t('card.statusChange.doneDetail', { title: this.issue.title, status: this.$t(`status.${status}`) }), life: 4000 });
+      } catch (e) {
+        console.error('Error changing status', e);
+        this.issue.status = previous;
+        this.$toast.add({ severity: 'error', summary: this.$t('card.statusChange.error'),
+          detail: this.$t('card.statusChange.errorDetail'), life: 5000 });
+      } finally {
+        this.savingStatus = false;
+      }
+    },
+    relativeDate,
+    shortDate,
     async takeIssue(){
       this.taking = true;
       try {
@@ -51,63 +91,159 @@ export default defineComponent({
 </script>
 
 <template>
-  <pv-card class="card"
-           :class="{'no-border': border === false}">
+  <article class="detail" :class="{ 'no-border': border === false, 'has-image': hasImage, 'no-image': !hasImage }">
 
-    <template #header>
-      <div style="display: flex; align-items: center; gap: 10px; margin-top: 20px">
-        <h3 style="margin:0; max-width: 700px">{{ issue.title }}</h3>
-        <pv-tag :severity="severityConfig[issue.severity]" :value="$t(`status.${issue.severity}`)" />
-        <div style="display: flex; flex: 1"></div>
-        <p v-if="issue.submittedAt">{{issue.submittedAt.toLocaleDateString($i18n.locale)}}</p>
+    <!-- 1. What and how urgent -->
+    <header class="detail-head">
+      <div class="chips">
+        <pv-tag v-if="issue.severity" :severity="severityConfig[issue.severity]" :value="$t(`status.${issue.severity}`)" />
+        <status-badge v-if="issue.status" :status="issue.status" />
       </div>
-    </template>
-    <template #content>
-      <div class="contentWithImage" :class="{ 'no-image': !issue.imgUrl }">
-        <div class="content-text">
-          <div class="htmlDesc" v-html="descriptionHtml"></div>
-          <div class="extraInfoContainer">
-            <div class="iconTextContainer" v-if="issue.screen" v-tooltip.top="$t('common.locationHint')">
-              <i class="pi pi-map-marker" aria-hidden="true"></i>
-              <p>{{ issue.screen }}</p>
-            </div>
-            <div class="iconTextContainer" v-if="issue.companyRole">
-              <i class="pi pi-user"></i>
-              <p>{{ issue.companyRole }}</p>
-            </div>
-          </div>
-        </div>
-        <img v-if="issue.imgUrl" class="issue-image" :src="issue.imgUrl" width="300" alt="" loading="lazy">
+      <h3 class="detail-title">{{ issue.title }}</h3>
+      <p class="meta">
+        <span v-if="issue.submittedAt" :title="shortDate(issue.submittedAt, $i18n.locale)">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          {{ issue.submittedAt.toLocaleDateString($i18n.locale) }}
+        </span>
+        <span v-if="issue.screen" class="location" v-tooltip.top="$t('common.locationHint')">
+          <i class="pi pi-map-marker" aria-hidden="true"></i> {{ issue.screen }}
+        </span>
+        <span v-if="issue.companyRole">
+          <i class="pi pi-briefcase" aria-hidden="true"></i> {{ issue.companyRole }}
+        </span>
+      </p>
+    </header>
+
+    <!-- 2. The description, with the screenshot beside it when there is one -->
+    <div class="detail-body">
+      <section class="desc">
+        <h4 class="label">{{ $t('card.description') }}</h4>
+        <div class="htmlDesc" v-html="descriptionHtml"></div>
+      </section>
+      <figure v-if="hasImage" class="shot">
+        <a :href="issue.imgUrl" target="_blank" rel="noopener">
+          <img class="issue-image" :src="issue.imgUrl" alt="" loading="lazy">
+        </a>
+        <figcaption>{{ $t('card.attachment') }}</figcaption>
+      </figure>
+    </div>
+
+    <!-- 3. Who has it and when -->
+    <dl v-if="fullInformation" class="facts">
+      <div class="fact">
+        <dt>{{ $t('card.assignedMember') }}</dt>
+        <dd><assignee-chip :assignee="issue.assignee" /></dd>
       </div>
-    </template>
-    <template #footer >
-      <div style="display: flex; justify-content: space-evenly;">
-        <div class="footerContainer" v-if="issue.assignee" >
-          <h4>{{$t("card.assignedMember")}}</h4>
-          <div style="display: flex; gap: 5px; align-items: center">
-          <pv-avatar :image="issue.assignee.img_url" shape="circle"></pv-avatar>
-          <p>{{issue.assignee.name}}</p>
-          </div>
-        </div>
-        <div class="footerContainer" v-if="issue.status">
-          <h4>{{$t("card.status")}}</h4>
-          <!-- Same badge (colour and icon) as the issue lists -->
-          <status-badge :status="issue.status" />
-        </div>
-        <div class="footerContainer" v-if="issue.resolvedAt">
-          <h4>{{$t("card.solvedAt")}}</h4>
-          <p>{{issue.resolvedAt.toLocaleDateString($i18n.locale)}}</p>
-        </div>
-        <div class="footerContainer" v-if="canTake" style="margin-top: 40px">
-          <pv-button icon="pi pi-check" :label="$t('card.takeIssue')" :loading="taking" @click="takeIssue()"></pv-button>
-        </div>
+      <div class="fact" v-if="reporterName">
+        <dt>{{ $t('card.reportedBy') }}</dt>
+        <dd>{{ reporterName }}</dd>
       </div>
-    </template>
-  </pv-card>
+      <div class="fact" v-if="issue.submittedAt">
+        <dt>{{ $t('card.reportedAt') }}</dt>
+        <dd>{{ relativeDate(issue.submittedAt, $i18n.locale) }}</dd>
+      </div>
+      <div class="fact" v-if="issue.resolvedAt">
+        <dt>{{ $t('card.solvedAt') }}</dt>
+        <dd>{{ issue.resolvedAt.toLocaleDateString($i18n.locale) }}</dd>
+      </div>
+    </dl>
+
+    <!-- 4. Actions -->
+    <footer v-if="canTake || canChangeStatus || closable" class="actions">
+      <div v-if="canChangeStatus" class="status-change">
+        <label :for="`status-${issue.id}`">{{ $t('card.statusChange.label') }}</label>
+        <pv-select :inputId="`status-${issue.id}`" :modelValue="issue.status" :options="statusOptions"
+                   :loading="savingStatus" :disabled="savingStatus" @update:modelValue="changeStatus" class="status-select">
+          <template #value="{ value }"><status-badge v-if="value" :status="value" /></template>
+          <template #option="{ option }"><status-badge :status="option" /></template>
+        </pv-select>
+      </div>
+      <span v-if="canChangeStatus" class="actions-spacer"></span>
+      <pv-button v-if="closable" :label="$t('common.cancel')" variant="text" severity="secondary" @click="$emit('close')" />
+      <pv-button v-if="canTake" icon="pi pi-check" :label="$t('card.takeIssue')" :loading="taking" @click="takeIssue()" />
+    </footer>
+  </article>
 </template>
 
 <style scoped>
-.htmlDesc{
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--ink);
+}
+.no-border {
+  border: none;
+  padding: 1.5rem 0.5rem 0.5rem;
+}
+
+/* ---- Head ---- */
+.detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.detail-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.meta .pi {
+  font-size: 0.8rem;
+  margin-right: 0.2rem;
+}
+.location {
+  cursor: help;
+}
+
+/* ---- Body ---- */
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.has-image .detail-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+  align-items: start;
+}
+.desc {
+  padding: 1rem 1.15rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.label {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.htmlDesc {
   overflow-wrap: break-word;
   /* Long descriptions (up to 3000 characters) scroll inside their own box */
   max-height: 18rem;
@@ -116,53 +252,106 @@ export default defineComponent({
   scrollbar-width: thin;
   scrollbar-color: #9DB8D3 transparent;
 }
-.no-border {
-  border: none !important;
-  box-shadow: none !important;
+.htmlDesc :deep(p) {
+  margin: 0 0 0.5rem;
 }
-.card{
-  width: 100%;
-  box-sizing: border-box;
+.htmlDesc :deep(p:last-child) {
+  margin-bottom: 0;
 }
-.contentWithImage {
+.shot {
+  margin: 0;
   display: flex;
-  align-items: flex-start;
-  gap: 20px;
-}
-/* The text takes all the room the image leaves; without an image it fills the card */
-.content-text {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 .issue-image {
-  flex: none;
-  max-width: 300px;
-  height: auto;
+  display: block;
+  width: 100%;
+  max-height: 18rem;
   border-radius: 12px;
   border: 1px solid var(--line);
   object-fit: cover;
 }
-@media (max-width: 640px) {
-  .contentWithImage {
-    flex-direction: column;
-  }
-  .issue-image {
-    max-width: 100%;
-  }
+.shot figcaption {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
 }
-.extraInfoContainer{
-  margin-top: 2rem;
-}
-.iconTextContainer p{
+
+/* ---- Facts ---- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
   margin: 0;
 }
-.iconTextContainer{
+.fact {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.fact dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+.fact dd {
+  margin: 0;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Without an image everything is centered on the card */
+.no-image .detail-head {
+  align-items: center;
+  text-align: center;
+}
+.no-image .chips,
+.no-image .meta {
+  justify-content: center;
+}
+.no-image .fact {
+  text-align: center;
+}
+.no-image .fact dd {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- Actions ---- */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.no-image .actions {
+  justify-content: center;
+}
+.actions {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.status-change {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 1rem;
+  gap: 0.6rem;
 }
-.card{
-  padding-left: 3vh;
+.status-change label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.actions-spacer {
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .detail { padding: 1rem; }
+  .has-image .detail-body { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

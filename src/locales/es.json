@@ -207,6 +207,17 @@
         "summary": "No se pudo tomar el reporte",
         "detail": "Puede que otra persona lo haya tomado. Recarga e inténtalo de nuevo."
       }
+    },
+    "description": "Descripción",
+    "attachment": "Captura adjunta · clic para ampliar",
+    "reportedBy": "Reportado por",
+    "reportedAt": "Reportado",
+    "statusChange": {
+      "label": "Cambiar estado",
+      "done": "Estado actualizado",
+      "doneDetail": "«{title}» ahora está {status}.",
+      "error": "No se pudo cambiar el estado",
+      "errorDetail": "Revisa tu conexión e inténtalo de nuevo."
     }
   },
   "status": {
@@ -310,5 +321,95 @@
     "EMPLOYEE": "Empleado",
     "IT_MEMBER": "Miembro de TI",
     "IT_HEAD": "Jefe de TI"
+  },
+  "onboarding": {
+    "stepOf": "Paso {n} de {total}",
+    "skip": "Omitir",
+    "back": "Anterior",
+    "next": "Siguiente",
+    "finish": "Terminar",
+    "openFaq": "Ver preguntas frecuentes",
+    "steps": {
+      "report": {
+        "title": "Reporta un problema",
+        "text": "Desde la pestaña Reportar avisas a TI cuando algo no funciona."
+      },
+      "myIssues": {
+        "title": "Sigue tus reportes",
+        "text": "Aquí ves el estado de cada reporte: Abierto mientras nadie lo toma, En progreso cuando TI lo atiende y Cerrado cuando está resuelto."
+      },
+      "panel": {
+        "title": "Filtra por estado",
+        "text": "Estos recuadros cuentan los reportes de tu empresa por estado. Haz clic en uno para ver solo esos."
+      },
+      "take": {
+        "title": "Toma un ticket",
+        "text": "Haz clic en un reporte para abrir su detalle y pulsa «Tomar reporte». Queda asignado a ti y pasa a En progreso."
+      },
+      "assigned": {
+        "title": "Tus tickets y su estado",
+        "text": "En Asignados a mí están los reportes que tomaste. Abre uno y usa «Cambiar estado» para pasarlo a En espera, Cerrado o Cancelado."
+      },
+      "help": {
+        "title": "¿Tienes dudas?",
+        "text": "Este botón abre las preguntas frecuentes. Desde ahí también puedes volver a ver este tutorial."
+      },
+      "form": {
+        "title": "Completa el reporte",
+        "text": "Escribe un título, describe qué pasó, pega la URL de la pantalla y elige la gravedad. Luego puedes adjuntar una captura, revisar la vista previa y enviarlo."
+      }
+    }
+  },
+  "help": {
+    "button": "Ayuda",
+    "title": "Preguntas frecuentes",
+    "intro": "Respuestas rápidas sobre cómo usar TickIT.",
+    "replay": "Ver el tutorial otra vez",
+    "faq": {
+      "howReport": {
+        "q": "¿Cómo reporto un problema?",
+        "a": "Entra a Reportar, completa título, descripción (mínimo 30 caracteres), URL de la pantalla y gravedad. Opcionalmente adjunta una captura, revisa la vista previa y pulsa Enviar."
+      },
+      "severity": {
+        "q": "¿Qué gravedad elijo?",
+        "a": "Bajo: no afecta tu trabajo. Medio: puedes seguir con limitaciones. Alto: bloquea buena parte de tu trabajo. Crítico: no puedes trabajar hasta que se resuelva."
+      },
+      "location": {
+        "q": "¿Qué es la «Ubicación»?",
+        "a": "Es la sección o pantalla de la aplicación donde ocurrió el problema. Se obtiene de la URL que pegas al reportar."
+      },
+      "statuses": {
+        "q": "¿Qué significa cada estado?",
+        "a": "Abierto: nadie lo ha tomado. En progreso: alguien de TI lo está atendiendo. En espera: está pausado, por ejemplo por falta de información. Cerrado: ya se resolvió."
+      },
+      "whoSees": {
+        "q": "¿Quién ve mis reportes?",
+        "a": "El equipo de TI de tu empresa. Ellos los toman, los atienden y cambian su estado."
+      },
+      "language": {
+        "q": "¿Cómo cambio el idioma?",
+        "a": "Abre tu perfil con el ícono de arriba a la derecha y elige Español o English."
+      },
+      "howTake": {
+        "q": "¿Cómo tomo un reporte?",
+        "a": "En Panel haz clic en el reporte para ver su detalle y pulsa «Tomar reporte». Solo se pueden tomar reportes abiertos que nadie tenga asignados."
+      },
+      "whereTaken": {
+        "q": "¿Dónde veo los reportes que tomé?",
+        "a": "En la pestaña Asignados a mí. Ahí aparecen solo los reportes asignados a ti."
+      },
+      "findOld": {
+        "q": "¿Cómo encuentro un reporte antiguo?",
+        "a": "En Historial tienes todos los reportes en una tabla. Usa los filtros de cada columna y «Limpiar filtros» para volver a verlos todos."
+      },
+      "manageUsers": {
+        "q": "¿Cómo invito a alguien a mi empresa?",
+        "a": "En Empresa encuentras el código de tu empresa. Compártelo: quien se registre con ese código entra como empleado. En Usuarios ves a todos los miembros."
+      },
+      "changeStatus": {
+        "q": "¿Cómo cambio el estado de un ticket?",
+        "a": "Abre el detalle de un reporte que tengas asignado y elige el nuevo estado en «Cambiar estado». El jefe de TI puede cambiar el estado de cualquier reporte asignado."
+      }
+    }
   }
 }

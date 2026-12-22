@@ -7,6 +7,7 @@ import EmptyState from "@/shared/components/empty-state.component.vue";
 
 import { severityConfig, statusConfig } from "@/shared/services/severity-configurations";
 import { shortDate } from "@/shared/services/format-date";
+import { FilterService } from "@primevue/core/api";
 
 interface Field {
   key: string
@@ -21,6 +22,22 @@ interface Field {
 
 // Deep copy: the table writes into the filter objects, so "clear" needs pristine ones
 const cloneFilters = (filters) => JSON.parse(JSON.stringify(filters));
+
+// "Is one of" for list filters. People ({ id, name }) match by id, plain values (location, tags) by value.
+// The default IN compares whole objects, so a person never matched.
+const IN_BY_ID = 'inById';
+FilterService.register(IN_BY_ID, (value, picked) => {
+  if (!Array.isArray(picked) || picked.length === 0) return true;
+  if (value === null || value === undefined) return false;
+  return picked.includes(typeof value === 'object' ? value.id : value);
+});
+// Select columns use that rule, whatever the page declared
+const withIdMatch = (filters, fields) => {
+  for (const field of fields ?? []) {
+    if (field.type === 'select' && filters[field.key] && !filters[field.key].constraints) filters[field.key].matchMode = IN_BY_ID;
+  }
+  return filters;
+};
 const initials = (name = '') => name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('');
 
 export default defineComponent({
@@ -61,8 +78,8 @@ export default defineComponent({
   },
   data(){
     return {
-      localFilters: cloneFilters(this.filters),
-      initialFilters: cloneFilters(this.filters),
+      localFilters: withIdMatch(cloneFilters(this.filters), this.fields),
+      initialFilters: withIdMatch(cloneFilters(this.filters), this.fields),
       visibleCount: this.issues.length,
       productDialogVisible: false,
       issue:{},
@@ -78,6 +95,21 @@ export default defineComponent({
       return this.loading ? Array.from({ length: 10 }, (_, i) => ({ __skeleton: i })) : this.issues;
     },
     // True when any column filter or the search box has a value
+    // People filters (assignee, reporter): built from the issues themselves, so everyone who appears
+    // in the table can be picked (IT head included) and the filter matches by id
+    personOptions(): Record<string, Array<{ id: string, name: string, img_url: string }>> {
+      const byKey: Record<string, any[]> = {};
+      for (const field of this.fields) {
+        if (field.type !== 'select' || !this.isPersonField(field)) continue;
+        const seen = new Map();
+        for (const issue of this.issues) {
+          const p = issue[field.key];
+          if (p?.id && !seen.has(p.id)) seen.set(p.id, { id: p.id, name: p.name, img_url: p.img_url || p.imgUrl || '' });
+        }
+        byKey[field.key] = [...seen.values()].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      }
+      return byKey;
+    },
     hasActiveFilters(): boolean {
       return Object.values(this.localFilters).some((f: any) => {
         const values = f?.constraints ? f.constraints.map(c => c.value) : [f?.value];
@@ -102,6 +134,9 @@ export default defineComponent({
   },
   methods:{
     shortDate,
+    isPersonField(field: Field) {
+      return this.issues.some(issue => issue[field.key] && typeof issue[field.key] === 'object');
+    },
     tagLabel(field: Field, value: string) {
       return this.$t((field.tagConfig?.translatePrefix ?? 'status.') + value);
     },
@@ -131,12 +166,8 @@ export default defineComponent({
 </script>
 
 <template>
-  <pv-dialog v-model:visible="productDialogVisible" modal :showHeader=0 style=" width: 50rem; " :breakpoints="{ '1199px': '75vw', '575px': '90vw' }" :closable=0>
-
-      <report-issue-card :fullInformation="true" :border="false" :issue="issue" style="padding-right: 2rem"></report-issue-card>
-      <div style="display:flex; justify-content: center; width: 100%;">
-        <pv-button :label="$t('common.cancel')" @click="productDialogVisible=false" variant="text" style="width: 8rem;"></pv-button>
-      </div>
+  <pv-dialog v-model:visible="productDialogVisible" modal :showHeader="false" :style="{ width: '52rem' }" :breakpoints="{ '1199px': '80vw', '575px': '94vw' }" :closable="false" :dismissableMask="true">
+    <report-issue-card :fullInformation="true" :border="false" :issue="issue" closable @close="productDialogVisible = false"></report-issue-card>
   </pv-dialog>
   <!-- Outside the table, and only when something is filtered -->
   <div class="table-tools">
@@ -203,28 +234,29 @@ export default defineComponent({
                     :placeholder="$t('statistics.searchBy') + field.title"
                 />
 
-                    <!-- arrow function de si existe label lo usa, sino name. option es cada objeto del array -->
+                    <!-- People pick by id, with photo or initials; other lists use label / value -->
+                    <pv-multi-select     v-else-if="field.type === 'select' && isPersonField(field)"
+                                         v-model="filterModel.value"
+                                         :options="personOptions[field.key]"
+                                         optionLabel="name"
+                                         optionValue="id"
+                                         filter
+                                         :placeholder="$t('statistics.searchBy') + field.title"
+                                         display="chip">
+                        <template #option="{ option }">
+                            <span class="person">
+                              <img v-if="option.img_url" :src="option.img_url" alt="" width="28" height="28" loading="lazy" class="avatar" />
+                              <span v-else class="avatar initials" aria-hidden="true">{{ initials(option.name) }}</span>
+                              {{ option.name }}
+                            </span>
+                        </template>
+                    </pv-multi-select>
                     <pv-multi-select     v-else-if="field.type === 'select'"
                                          v-model="filterModel.value"
                                          :options="field.options"
-                                         :optionLabel="(option) => option.label || option.name"
-                                         :optionValue="(option) => option.value || option"
-                                         display="chip">
-                        <template #option="slotProps">
-                            <div v-if="slotProps.option?.img_url" style="display: flex; align-items: center;gap: 5px">
-                              <img
-                                  :src="slotProps.option.img_url"
-                                  alt=""
-                                  width="28" height="28" loading="lazy"
-                                  style="max-width: 2em; border-radius: 50%"
-                              />
-                                <span>{{ slotProps.option.name }}</span>
-                            </div>
-                            <div v-else>
-                              <span>{{ slotProps.option.label }}</span>
-                            </div>
-                           </template>
-                    </pv-multi-select>
+                                         optionLabel="label"
+                                         optionValue="value"
+                                         display="chip" />
 
                     <!-- this one for tags -->
 
@@ -312,6 +344,13 @@ export default defineComponent({
 }
 .issue-table :deep(.p-datatable-empty-message > td) {
   padding: 0;
+}
+/* On narrow screens the table scrolls sideways: keep the empty message in the visible part */
+.issue-table :deep(.p-datatable-empty-message .empty-state) {
+  position: sticky;
+  left: 0;
+  max-width: min(100%, calc(100vw - 4rem));
+  box-sizing: border-box;
 }
 .issue-table {
   border: 1px solid var(--line);
