@@ -30,7 +30,7 @@ export default defineComponent({
         { key: "assignee", title: this.$t('statistics.fields.assignedTo'), type: "select"},
         { key: "reporter", title: this.$t('statistics.fields.reporter'), type: "select" },
         { key: "severity", title: this.$t('statistics.fields.severity'), type: "tag"},
-        { key: "screen", title: this.$t('statistics.fields.location'), type: "select" },
+        { key: "screen", title: this.$t('statistics.fields.location'), type: "select", hint: this.$t('common.locationHint') },
         { key: "submittedAt", title: this.$t('statistics.fields.submittedAt'), type: "date" },
         { key: "resolvedAt", title: this.$t('statistics.fields.resolvedAt'), type: "date" }
       ],
@@ -95,7 +95,7 @@ export default defineComponent({
           :fields="fields"
           :issues="issues"
           :loading="loading"
-          :empty-text="loadFailed ? $t('common.loadErrorDetail') : undefined"
+          :error="loadFailed"
       ></template-table>
     </div>
   </div>

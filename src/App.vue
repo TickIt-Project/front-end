@@ -41,16 +41,16 @@ body {
 
 /* Route change animation: short fade, content slides up a little */
 ::view-transition-old(root) {
-  animation: 150ms ease-out both vt-fade-out;
+  animation: 80ms ease-out both vt-fade-out;
 }
 ::view-transition-new(root) {
-  animation: 220ms ease-out both vt-fade-in;
+  animation: 120ms ease-out both vt-fade-in;
 }
 @keyframes vt-fade-out {
   to { opacity: 0; }
 }
 @keyframes vt-fade-in {
-  from { opacity: 0; translate: 0 8px; }
+  from { opacity: 0; translate: 0 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

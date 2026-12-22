@@ -26,3 +26,9 @@ body:has(.app-canvas) {
 .tabular {
     font-variant-numeric: tabular-nums;
 }
+
+/* Selected text in the TickIT blue */
+::selection {
+  background: #1F5F99;
+  color: #FFFFFF;
+}

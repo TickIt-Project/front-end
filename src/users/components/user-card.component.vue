@@ -263,6 +263,7 @@ export default defineComponent({
         </div>
       </article>
     </div>
+    <div class="stage-spacer" aria-hidden="true"></div>
   </main>
 </template>
 
@@ -423,6 +424,11 @@ export default defineComponent({
 }
 .holder {
   flex: none;
+}
+/* Grows like the lanyard: on tall screens (4K) the badge ends up centred, with the strap still reaching the header */
+.stage-spacer {
+  flex: 1 1 0;
+  max-height: 50vh;
 }
 .slot {
   display: flex;
@@ -716,7 +722,7 @@ export default defineComponent({
   cursor: pointer;
 }
 .lang-option:hover { color: #334155; }
-.lang-option.active { background: #fff; color: var(--navy-900); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.lang-option.active { background: #1F5F99; color: #fff; box-shadow: 0 1px 3px rgba(31, 95, 153, 0.35); }
 .lang-option:focus-visible { outline: 2px solid var(--navy-800); outline-offset: 1px; }
 
 /* ---------- Actions ---------- */

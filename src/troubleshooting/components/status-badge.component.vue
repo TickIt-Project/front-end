@@ -23,6 +23,10 @@ export default defineComponent({
 .status-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  /* Same width for every status, so the column lines up */
+  min-width: 8.25rem;
+  box-sizing: border-box;
   gap: 0.4rem;
   padding: 0.2rem 0.6rem;
   border: 1px solid;

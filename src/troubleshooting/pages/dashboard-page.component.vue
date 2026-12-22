@@ -1,4 +1,5 @@
 <script lang="ts">
+import EmptyState from "@/shared/components/empty-state.component.vue";
 import {defineComponent} from 'vue'
 import NavHeader from "@/public/components/nav-header.component.vue";
 import { IssueReportService } from '@/shared/services/report-api.service';
@@ -12,7 +13,7 @@ const VIEW_KEY = 'tickit.dashboard.view';
 
 export default defineComponent({
   name: "dashboard-page",
-  components: {TitleSubtitle, DashboardIssueCard, NavHeader, PvSkeleton},
+  components: {EmptyState, TitleSubtitle, DashboardIssueCard, NavHeader, PvSkeleton},
   props: {
     // true on /issues/assigned: only the issues assigned to the signed-in user
     assignedOnly: Boolean
@@ -218,10 +219,13 @@ export default defineComponent({
       </ul>
     </template>
 
-    <p v-else-if="loadFailed" class="empty" role="alert">{{ $t('common.loadErrorDetail') }}</p>
-    <p v-else class="empty">
-      {{ issues.length ? $t('dashboard.noMatch') : (assignedOnly ? $t('dashboard.emptyAssigned') : $t('dashboard.empty')) }}
-    </p>
+    <empty-state v-else-if="loadFailed" class="empty" error :title="$t('common.loadError')" :text="$t('common.loadErrorDetail')" />
+    <empty-state v-else class="empty"
+                 :title="issues.length ? $t('common.noMatchTitle') : (assignedOnly ? $t('dashboard.emptyAssigned') : $t('dashboard.empty'))"
+                 :text="issues.length ? $t('common.noMatchText') : ''">
+      <pv-button v-if="issues.length && hasFilters" :label="$t('dashboard.filters.clear')" icon="pi pi-filter-slash"
+                 variant="outlined" size="small" class="empty-action" @click="clearFilters" />
+    </empty-state>
   </div>
 </template>
 
@@ -257,9 +261,9 @@ export default defineComponent({
   border-color: var(--accent);
 }
 .stat.active {
-  background: var(--tint);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: #EEF4FA;
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand), 0 4px 14px -6px rgba(31, 95, 153, 0.45);
 }
 .stat:focus-visible {
   outline: 2px solid var(--brand);
@@ -329,9 +333,9 @@ export default defineComponent({
   cursor: pointer;
 }
 .view-switch button.on {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(23, 33, 43, 0.12);
+  background: var(--brand);
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(31, 95, 153, 0.35);
 }
 .view-switch button:focus-visible {
   outline: 2px solid var(--brand);
@@ -398,11 +402,11 @@ export default defineComponent({
   grid-template-columns: var(--dash-cols);
   gap: 1rem;
   padding: 0.6rem 1.25rem 0.6rem calc(1rem + 4px);
-  background: #F8FAFC;
-  border-bottom: 1px solid var(--line);
+  background: #163F66;
+  border-bottom: 1px solid #163F66;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--muted);
+  color: #FFFFFF;
 }
 .queue ul,
 .grid {
@@ -422,12 +426,12 @@ export default defineComponent({
 }
 
 .empty {
-  padding: 3rem;
-  text-align: center;
-  color: var(--muted);
   background: var(--surface);
   border: 1px dashed var(--line);
   border-radius: 8px;
+}
+.empty-action {
+  margin-top: 0.75rem;
 }
 
 /* Space between the toolbar and the results (last, so `.grid { margin: 0 }` does not cancel it) */
