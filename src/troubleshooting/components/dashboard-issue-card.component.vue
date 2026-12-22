@@ -49,7 +49,7 @@ export default defineComponent({
     <span class="severity">{{ $t(`status.${issue.severity}`) }}</span>
     <span class="main">
       <span class="title">{{ issue.title }}</span>
-      <span class="location"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ issue.screen }}</span>
+      <span v-if="issue.screen" class="location" v-tooltip.top="$t('common.locationHint')"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ issue.screen }}</span>
     </span>
     <span><status-badge :status="issue.status" /></span>
     <span class="owner"><assignee-chip :assignee="issue.assignee" /></span>
@@ -71,7 +71,7 @@ export default defineComponent({
       </time>
     </span>
     <span class="title card-title">{{ issue.title }}</span>
-    <span class="location"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ issue.screen }}</span>
+    <span v-if="issue.screen" class="location" v-tooltip.top="$t('common.locationHint')"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ issue.screen }}</span>
     <span class="card-bottom">
       <status-badge :status="issue.status" />
       <assignee-chip :assignee="issue.assignee" />

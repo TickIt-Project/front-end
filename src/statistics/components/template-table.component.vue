@@ -2,6 +2,8 @@
 import {defineComponent, PropType} from 'vue'
 import ReportIssueCard from "@/shared/components/report-issue-card.component.vue";
 import { Skeleton as PvSkeleton } from "primevue";
+import StatusBadge from "@/troubleshooting/components/status-badge.component.vue";
+import EmptyState from "@/shared/components/empty-state.component.vue";
 
 import { severityConfig, statusConfig } from "@/shared/services/severity-configurations";
 import { shortDate } from "@/shared/services/format-date";
@@ -13,11 +15,17 @@ interface Field {
   options?: Array<{ name: string }>
   // Tags that are not issue status/severity (e.g. user roles)
   tagConfig?: { translatePrefix: string, severityMap?: Record<string, string> }
+  // Short explanation shown as a tooltip next to the column title
+  hint?: string
 }
+
+// Deep copy: the table writes into the filter objects, so "clear" needs pristine ones
+const cloneFilters = (filters) => JSON.parse(JSON.stringify(filters));
+const initials = (name = '') => name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('');
 
 export default defineComponent({
   name: "template-table",
-  components: {ReportIssueCard, PvSkeleton},
+  components: {ReportIssueCard, PvSkeleton, StatusBadge, EmptyState},
   props:{
     filters: {
       type: Object as PropType<Record<string, any>>,
@@ -44,11 +52,18 @@ export default defineComponent({
     emptyText: {
       type: String,
       default: ''
+    },
+    // The data could not be loaded: the empty area says so instead of "no results"
+    error: {
+      type: Boolean,
+      default: false
     }
   },
   data(){
     return {
-      localFilters: { ...this.filters },
+      localFilters: cloneFilters(this.filters),
+      initialFilters: cloneFilters(this.filters),
+      visibleCount: this.issues.length,
       productDialogVisible: false,
       issue:{},
       severityConfig,
@@ -61,6 +76,28 @@ export default defineComponent({
     // One page of empty rows; each cell draws a skeleton
     tableRows(): any[] {
       return this.loading ? Array.from({ length: 10 }, (_, i) => ({ __skeleton: i })) : this.issues;
+    },
+    // True when any column filter or the search box has a value
+    hasActiveFilters(): boolean {
+      return Object.values(this.localFilters).some((f: any) => {
+        const values = f?.constraints ? f.constraints.map(c => c.value) : [f?.value];
+        return values.some(v => Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== '');
+      });
+    },
+    emptyTitle(): string {
+      if (this.error) return this.$t('common.loadError');
+      if (this.issues.length) return this.$t('common.noMatchTitle');
+      return this.emptyText || this.$t('common.noIssues');
+    },
+    emptyBody(): string {
+      if (this.error) return this.$t('common.loadErrorDetail');
+      if (this.issues.length) return this.$t('common.noMatchText');
+      return '';
+    }
+  },
+  watch: {
+    issues(list) {
+      this.visibleCount = list.length;
     }
   },
   methods:{
@@ -77,8 +114,13 @@ export default defineComponent({
       const widths = { text: 'min-width: 12rem', select: 'min-width: 9rem', tag: 'width: 7rem', date: 'width: 7.5rem' };
       return widths[field.type] ?? 'min-width: 8rem';
     },
+    initials,
     clearFilter(){
-      this.localFilters = { ...this.filters }
+      this.localFilters = cloneFilters(this.initialFilters);
+      this.visibleCount = this.issues.length;
+    },
+    onFilter(event){
+      this.visibleCount = event.filteredValue?.length ?? 0;
     },
     showIssue(issue){
       this.issue = {...issue.data};
@@ -96,21 +138,26 @@ export default defineComponent({
         <pv-button :label="$t('common.cancel')" @click="productDialogVisible=false" variant="text" style="width: 8rem;"></pv-button>
       </div>
   </pv-dialog>
-  <pv-data-table  v-model:filters="localFilters" :value="tableRows" :paginator="!loading" :rows="10" :aria-busy="loading" filterDisplay="menu"
+  <!-- Outside the table, and only when something is filtered -->
+  <div class="table-tools">
+    <pv-button v-if="hasActiveFilters" type="button" icon="pi pi-filter-slash" :label="$t('common.clearFilters')"
+               variant="outlined" size="small" @click="clearFilter" />
+  </div>
+  <pv-data-table  v-model:filters="localFilters" :value="tableRows" :paginator="!loading && visibleCount > 0" :rows="10" :aria-busy="loading" filterDisplay="menu"
                  class="issue-table" :class="{ clickable: showDetail }" size="small" :rowHover="!loading && showDetail"
+                 @filter="onFilter"
                  @row-click="!loading && showDetail && showIssue($event)">
-    <template #header>
-      <div class="flex justify-between">
-        <pv-button type="button" icon="pi pi-filter-slash" :label="$t('common.clear')" variant="text" size="small" @click="clearFilter" />
-      </div>
-    </template>
     <span v-for="field in fields" :key="field.key">
           <pv-column       :field="field.key"
-                           :header="field.title"
+                           :header="field.hint ? undefined : field.title"
                            :filterField="field.key"
                            :dataType="field.type === 'date' ? 'date' : 'text'"
                            :showFilterMatchModes="!(field.type === 'select' || field.type === 'tag')"
                            :style="columnStyle(field)" >
+            <template v-if="field.hint" #header>
+              <span class="p-datatable-column-title">{{ field.title }}</span>
+              <i class="pi pi-info-circle column-hint" tabindex="0" :aria-label="field.hint" v-tooltip.top="field.hint"></i>
+            </template>
             <template #body="{ data }">
               <template v-if="loading">
                 <span v-if="field.type === 'select'" class="skeleton-person" aria-hidden="true">
@@ -120,6 +167,9 @@ export default defineComponent({
                 <pv-skeleton v-else-if="field.type === 'tag'" width="4.5rem" height="1.4rem" borderRadius="6px" aria-hidden="true" />
                 <pv-skeleton v-else-if="field.type === 'date'" width="5.5rem" height="0.85rem" aria-hidden="true" />
                 <pv-skeleton v-else :width="(60 + (data.__skeleton * 17) % 35) + '%'" height="0.9rem" aria-hidden="true" />
+              </template>
+              <template v-else-if="field.key === 'status'">
+                <status-badge v-if="data.status" :status="data.status" />
               </template>
               <template v-else-if="field.type === 'tag'">
                 <pv-tag
@@ -132,22 +182,19 @@ export default defineComponent({
                 {{ shortDate(data[field.key], $i18n.locale) }}
                 </span>
               </template>
-              <template v-else-if = "data[field.key] != null">
-                  <template v-if="data[field.key]?.img_url">
-                      <div style="display: flex; align-items: center; gap: 5px">
-                          <img
-                              :src="data[field.key].img_url"
-                              alt=""
-                              width="28" height="28" loading="lazy"
-                              style="max-width: 2em; border-radius: 50%"
-                          />
-                          {{ data[field.key].name }}
-                      </div>
-                  </template>
-                  <template v-else>
-                {{ data[field.key] }}
-                  </template>
+              <!-- A person: photo or initials, then the name -->
+              <template v-else-if="field.type === 'select' && typeof data[field.key] === 'object'">
+                <span v-if="data[field.key]" class="person">
+                  <img v-if="data[field.key].img_url" :src="data[field.key].img_url" alt="" width="28" height="28" loading="lazy" class="avatar" />
+                  <span v-else class="avatar initials" aria-hidden="true">{{ initials(data[field.key].name) }}</span>
+                  {{ data[field.key].name }}
+                </span>
+                <span v-else class="muted">—</span>
               </template>
+              <template v-else-if="data[field.key] != null && data[field.key] !== ''">
+                {{ data[field.key] }}
+              </template>
+              <span v-else class="muted">—</span>
             </template>
             <template #filter="{ filterModel }">
                 <pv-input-text
@@ -210,11 +257,62 @@ export default defineComponent({
                        :aria-label="$t('statistics.fields.seeMore')" v-tooltip.left="$t('statistics.fields.seeMore')" />
           </template>
     </pv-column>
-    <template #empty>{{ emptyText || $t('common.noIssues') }}</template>
+    <template #empty>
+      <empty-state :title="emptyTitle" :text="emptyBody" :error="error" />
+    </template>
   </pv-data-table>
 </template>
 
 <style scoped>
+.table-tools {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 2.25rem;
+  margin-bottom: 0.5rem;
+}
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.initials {
+  display: grid;
+  place-items: center;
+  background: #D6E4F2;
+  color: #163F66;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.muted {
+  color: var(--muted);
+}
+.column-hint {
+  margin-left: 0.35rem;
+  font-size: 0.8rem;
+  color: #D6E4F2;
+  cursor: help;
+}
+/* Paginator: arrows that cannot be used are hidden (keeping their place), current page in brand blue */
+.issue-table :deep(.p-paginator-first.p-disabled),
+.issue-table :deep(.p-paginator-prev.p-disabled),
+.issue-table :deep(.p-paginator-next.p-disabled),
+.issue-table :deep(.p-paginator-last.p-disabled) {
+  visibility: hidden;
+}
+.issue-table :deep(.p-paginator-page.p-paginator-page-selected) {
+  background: #1F5F99;
+  color: #FFFFFF;
+}
+.issue-table :deep(.p-datatable-empty-message > td) {
+  padding: 0;
+}
 .issue-table {
   border: 1px solid var(--line);
   border-radius: 8px;

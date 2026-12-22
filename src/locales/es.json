@@ -64,7 +64,8 @@
     "history": "Historial",
     "recurrentIssues": "Recurrentes",
     "manageCompany": "Empresa",
-    "companyUsers": "Usuarios"
+    "companyUsers": "Usuarios",
+    "menu": "Menú"
   },
   "report": {
     "info": {
@@ -262,7 +263,11 @@
     "viewDetails": "Ver detalle",
     "unassigned": "Sin asignar",
     "loadError": "No se pudieron cargar los datos",
-    "loadErrorDetail": "Hubo un problema al conectar con el servidor. Recarga la página o inténtalo más tarde."
+    "loadErrorDetail": "Hubo un problema al conectar con el servidor. Recarga la página o inténtalo más tarde.",
+    "locationHint": "Ubicación: la sección o pantalla de la aplicación donde ocurrió el problema.",
+    "clearFilters": "Limpiar filtros",
+    "noMatchTitle": "Ningún resultado con estos filtros",
+    "noMatchText": "Prueba con otros filtros o límpialos para ver todo."
   },
   "severity": {
     "tooltip": {

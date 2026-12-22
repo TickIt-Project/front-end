@@ -64,7 +64,8 @@
     "history": "History",
     "recurrentIssues": "Recurrent Issues",
     "manageCompany": "Company",
-    "companyUsers": "Users"
+    "companyUsers": "Users",
+    "menu": "Menu"
   },
   "report": {
     "info": {
@@ -267,7 +268,11 @@
     "viewDetails": "View details",
     "unassigned": "Unassigned",
     "loadError": "Could not load the data",
-    "loadErrorDetail": "There was a problem reaching the server. Reload the page or try again later."
+    "loadErrorDetail": "There was a problem reaching the server. Reload the page or try again later.",
+    "locationHint": "Location: the section or screen of the app where the problem happened.",
+    "clearFilters": "Clear filters",
+    "noMatchTitle": "No results with these filters",
+    "noMatchText": "Try other filters or clear them to see everything."
   },
   "manageCompany": {
     "description": "Set up your company, its users and external integrations.",

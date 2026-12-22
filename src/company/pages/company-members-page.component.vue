@@ -62,7 +62,8 @@ export default {
         :issues="users"
         :loading="loading"
         :show-detail="false"
-        :empty-text="loadFailed ? $t('common.loadErrorDetail') : $t('userDirectory.empty')"
+        :error="loadFailed"
+        :empty-text="$t('userDirectory.empty')"
     />
   </main>
 </template>

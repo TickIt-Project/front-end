@@ -85,7 +85,7 @@ export default defineComponent({
       :fields="fields"
       :issues="issues"
           :loading="loading"
-          :empty-text="loadFailed ? $t('common.loadErrorDetail') : undefined"
+          :error="loadFailed"
       ></template-table>
     </div>
   </div>

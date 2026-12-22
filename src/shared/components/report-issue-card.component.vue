@@ -2,13 +2,14 @@
 import {defineComponent} from 'vue'
 import { severityConfig, statusConfig } from '../services/severity-configurations';
 import {Avatar as PvAvatar, Tag as PvTag} from "primevue";
+import StatusBadge from "@/troubleshooting/components/status-badge.component.vue";
 import { IssueReportService } from "@/shared/services/report-api.service";
 import { UsersService, toPerson } from "@/shared/services/users-api.service";
 import { getCurrentRole, Roles } from "@/shared/navigation/role-navigation.js";
 
 export default defineComponent({
   name: "report-issue-card",
-  components: {PvTag, PvAvatar},
+  components: {PvTag, PvAvatar, StatusBadge},
   props: {
     border: Boolean,
     issue: Object, //objeto clave - valor
@@ -18,6 +19,10 @@ export default defineComponent({
     return { severityConfig, statusConfig, taking: false };
   },
   computed: {
+    // The editor can save spaces as &nbsp;, which glues a whole paragraph into one "word" and breaks it mid-word
+    descriptionHtml() {
+      return (this.issue?.description ?? '').replace(/&nbsp;|\u00a0/g, ' ');
+    },
     // Only IT can take an issue, and only while it is open and nobody has it
     canTake() {
       return this.fullInformation && !!this.issue?.id && this.issue.status === 'open' && !this.issue.assignee
@@ -58,12 +63,12 @@ export default defineComponent({
       </div>
     </template>
     <template #content>
-      <div class="contentWithImage">
-        <div>
-          <div class="htmlDesc" v-html="issue.description"></div>
+      <div class="contentWithImage" :class="{ 'no-image': !issue.imgUrl }">
+        <div class="content-text">
+          <div class="htmlDesc" v-html="descriptionHtml"></div>
           <div class="extraInfoContainer">
-            <div class="iconTextContainer">
-              <i class="pi pi-map-marker"></i>
+            <div class="iconTextContainer" v-if="issue.screen" v-tooltip.top="$t('common.locationHint')">
+              <i class="pi pi-map-marker" aria-hidden="true"></i>
               <p>{{ issue.screen }}</p>
             </div>
             <div class="iconTextContainer" v-if="issue.companyRole">
@@ -72,7 +77,7 @@ export default defineComponent({
             </div>
           </div>
         </div>
-        <img v-if="issue.imgUrl" :src="issue.imgUrl" width="300" alt="" loading="lazy">
+        <img v-if="issue.imgUrl" class="issue-image" :src="issue.imgUrl" width="300" alt="" loading="lazy">
       </div>
     </template>
     <template #footer >
@@ -86,7 +91,8 @@ export default defineComponent({
         </div>
         <div class="footerContainer" v-if="issue.status">
           <h4>{{$t("card.status")}}</h4>
-          <pv-tag :value="$t(`status.${issue.status}`)" :severity="statusConfig[issue.status]"></pv-tag>
+          <!-- Same badge (colour and icon) as the issue lists -->
+          <status-badge :status="issue.status" />
         </div>
         <div class="footerContainer" v-if="issue.resolvedAt">
           <h4>{{$t("card.solvedAt")}}</h4>
@@ -102,25 +108,47 @@ export default defineComponent({
 
 <style scoped>
 .htmlDesc{
-  max-width: 500px;
   overflow-wrap: break-word;
+  /* Long descriptions (up to 3000 characters) scroll inside their own box */
+  max-height: 18rem;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #9DB8D3 transparent;
 }
 .no-border {
   border: none !important;
   box-shadow: none !important;
 }
 .card{
-  width: fit-content;
+  width: 100%;
+  box-sizing: border-box;
 }
 .contentWithImage {
   display: flex;
   align-items: flex-start;
   gap: 20px;
 }
-
-.contentWithImage img {
+/* The text takes all the room the image leaves; without an image it fills the card */
+.content-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.issue-image {
+  flex: none;
   max-width: 300px;
   height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  .contentWithImage {
+    flex-direction: column;
+  }
+  .issue-image {
+    max-width: 100%;
+  }
 }
 .extraInfoContainer{
   margin-top: 2rem;
