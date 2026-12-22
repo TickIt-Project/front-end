@@ -4,7 +4,6 @@ import TitleSubtitle from "@/shared/components/title-subtitle.component.vue";
 import NavHeader from "@/public/components/nav-header.component.vue";
 import TemplateTable from "@/statistics/components/template-table.component.vue";
 import {FilterMatchMode, FilterOperator} from "@primevue/core/api";
-import { UsersService } from '@/shared/services/users-api.service';
 import { IssueReportService } from '@/shared/services/report-api.service';
 import { IssueReportAssembler } from '@/shared/services/report-assembler';
 
@@ -39,27 +38,10 @@ export default defineComponent({
       loadFailed: false,
 
       reportAssembler: new IssueReportAssembler(),
-      usersService: new UsersService(),
       reportService: new IssueReportService()
     }
   },
   mounted() {
-    this.usersService.getITMembersByCompanyId().then((res) => {
-      const assignedToField = this.fields.find(f => f.key === "assignee");
-      if (assignedToField) {
-        assignedToField.options = res.data.map((u: any) => ({
-          name: u.name,
-          img_url: u.img_url}));
-      }
-    });
-    this.usersService.getEmployeesByCompanyId().then((res) => {
-      const assignedToField = this.fields.find(f => f.key === "reporter");
-      if (assignedToField) {
-        assignedToField.options = res.data.map((u: any) => ({
-          name: u.name,
-          img_url: u.img_url}));
-      }
-    });
     this.reportService.getSeverityOptions().then((res) => {
       const assignedToField = this.fields.find(f => f.key === "severity");
       if (assignedToField) {
