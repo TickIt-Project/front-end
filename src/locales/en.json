@@ -4,12 +4,12 @@
       "name": "Enter your name",
       "email": "you{'@'}company.com",
       "password": "Enter your password",
-      "companyId": "Enter the ID of the company"
+      "companyId": "Enter your company code"
     },
     "labels": {
       "name": "Name",
       "email": "Email",
-      "companyId": "Company ID",
+      "companyId": "Company code",
       "password": "Password"
     },
     "welcome_title": "Welcome to ",
@@ -17,11 +17,21 @@
       "messages": {
         "email": "Enter a valid email",
         "name": {
-          "min": "Name must have at least 3 characters",
-          "max": "Name must be under 15 characters"
+          "min": "The name must be at least 3 characters",
+          "max": "The name must be at most 40 characters"
         },
-        "companyId": "Enter a valid company ID",
-        "password": "Password must have at least 8 characters"
+        "companyId": "The company code has 7 letters and numbers",
+        "password": "Password must have at least 8 characters",
+        "created": "Account created",
+        "createdDetail": "You can now sign in with your email and password.",
+        "companyNotFound": "We could not find that company",
+        "companyNotFoundDetail": "Check the 7-character code your IT head gave you.",
+        "emailTaken": "That email is already registered",
+        "emailTakenDetail": "Sign in or use another email.",
+        "invalid": "Check your details",
+        "invalidDetail": "Some of the data is not valid.",
+        "server": "We could not reach the server",
+        "serverDetail": "Try again in a few seconds."
       },
       "already_registered": "Already registered?",
       "sign_in": "Sign in to your account",

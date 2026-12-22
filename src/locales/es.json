@@ -4,12 +4,12 @@
       "name": "Escribe tu nombre",
       "email": "tu{'@'}empresa.com",
       "password": "Escribe tu contraseña",
-      "companyId": "Escribe el ID de tu empresa"
+      "companyId": "Escribe el código de tu empresa"
     },
     "labels": {
       "name": "Nombre",
       "email": "Correo",
-      "companyId": "ID de empresa",
+      "companyId": "Código de empresa",
       "password": "Contraseña"
     },
     "welcome_title": "Bienvenido a ",
@@ -18,10 +18,20 @@
         "email": "Ingresa un correo válido",
         "name": {
           "min": "El nombre debe tener al menos 3 caracteres",
-          "max": "El nombre debe tener menos de 15 caracteres"
+          "max": "El nombre debe tener 40 caracteres como máximo"
         },
-        "companyId": "Ingresa un ID de empresa válido",
-        "password": "La contraseña debe tener al menos 8 caracteres"
+        "companyId": "El código de empresa tiene 7 letras y números",
+        "password": "La contraseña debe tener al menos 8 caracteres",
+        "created": "Cuenta creada",
+        "createdDetail": "Ya puedes iniciar sesión con tu correo y contraseña.",
+        "companyNotFound": "No encontramos esa empresa",
+        "companyNotFoundDetail": "Revisa el código de 7 caracteres que te dio tu jefe de TI.",
+        "emailTaken": "Ese correo ya está registrado",
+        "emailTakenDetail": "Inicia sesión o usa otro correo.",
+        "invalid": "Revisa los datos",
+        "invalidDetail": "Alguno de los datos no es válido.",
+        "server": "No pudimos conectar con el servidor",
+        "serverDetail": "Inténtalo de nuevo en unos segundos."
       },
       "already_registered": "¿Ya tienes cuenta?",
       "sign_in": "Inicia sesión",
