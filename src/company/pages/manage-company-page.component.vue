@@ -131,6 +131,8 @@ export default {
   max-width: 1200px;
   margin: 0 auto 3rem;
   padding: 0 2rem;
+  /* Same 1200px content column as the title and the other screens */
+  box-sizing: content-box;
   display: grid;
   gap: 2rem;
 }
@@ -156,7 +158,8 @@ export default {
 }
 .code-box { display: flex; align-items: center; gap: .75rem; }
 .code {
-  font-family: "Space Grotesk", ui-monospace, monospace;
+  font-family: "Inter", sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: .12em;

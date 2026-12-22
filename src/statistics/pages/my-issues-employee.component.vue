@@ -78,16 +78,14 @@ export default defineComponent({
 <template>
   <nav-header :items="items"></nav-header>
   <title-subtitle :info = info></title-subtitle>
-  <div style="display: flex; justify-content: center">
-    <div style="width: 97%">
-      <template-table
-      :filters="filters"
-      :fields="fields"
-      :issues="issues"
-          :loading="loading"
-          :error="loadFailed"
-      ></template-table>
-    </div>
+  <div class="app-canvas page-body">
+    <template-table
+        :filters="filters"
+        :fields="fields"
+        :issues="issues"
+        :loading="loading"
+        :error="loadFailed"
+    ></template-table>
   </div>
 </template>
 <style scoped>

@@ -131,12 +131,8 @@ export default defineComponent({
 </script>
 
 <template>
-  <pv-dialog v-model:visible="productDialogVisible" modal :showHeader=0 style=" width: 50rem; " :breakpoints="{ '1199px': '75vw', '575px': '90vw' }" :closable=0>
-
-      <report-issue-card :fullInformation="true" :border="false" :issue="issue" style="padding-right: 2rem"></report-issue-card>
-      <div style="display:flex; justify-content: center; width: 100%;">
-        <pv-button :label="$t('common.cancel')" @click="productDialogVisible=false" variant="text" style="width: 8rem;"></pv-button>
-      </div>
+  <pv-dialog v-model:visible="productDialogVisible" modal :showHeader="false" :style="{ width: '52rem' }" :breakpoints="{ '1199px': '80vw', '575px': '94vw' }" :closable="false" :dismissableMask="true">
+    <report-issue-card :fullInformation="true" :border="false" :issue="issue" closable @close="productDialogVisible = false"></report-issue-card>
   </pv-dialog>
   <!-- Outside the table, and only when something is filtered -->
   <div class="table-tools">
@@ -312,6 +308,13 @@ export default defineComponent({
 }
 .issue-table :deep(.p-datatable-empty-message > td) {
   padding: 0;
+}
+/* On narrow screens the table scrolls sideways: keep the empty message in the visible part */
+.issue-table :deep(.p-datatable-empty-message .empty-state) {
+  position: sticky;
+  left: 0;
+  max-width: min(100%, calc(100vw - 4rem));
+  box-sizing: border-box;
 }
 .issue-table {
   border: 1px solid var(--line);

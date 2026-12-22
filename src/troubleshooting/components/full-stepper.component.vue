@@ -5,6 +5,7 @@ import {FormField as PvFormField} from "@primevue/forms";
 import {severityConfig} from "@/shared/services/severity-configurations.js";
 import ReportIssueCard from "@/shared/components/report-issue-card.component.vue";
 import {IssueReportAssembler} from "@/shared/services/report-assembler.js";
+import supportIllustration from "@/assets/Support_SVG.svg";
 
 // The backend rejects shorter descriptions (400)
 const MIN_DESCRIPTION_CHARS = 30;
@@ -22,6 +23,7 @@ export default {
         severity: null,
         screenResolved: null,
       },
+      supportIllustration,
       image: null,
       imagePreview: null,
       value: '',
@@ -178,7 +180,7 @@ export default {
     <pv-step-item value="1">
       <pv-step>{{$t('report.steps.1.header')}}</pv-step>
       <pv-step-panel v-slot="{ activateCallback }">
-        <div class="content">
+        <div class="content report-form-step">
           <div class="formContainer">
             <div class="formContainer" v-for="field in fields" :key="field.name">
               <div v-if="field.type === 'text'" class="field">
@@ -238,6 +240,8 @@ export default {
 
             </div>
           </div>
+          <!-- Brand illustration in the free space next to the form (hidden on small screens) -->
+          <img class="report-illustration" :src="supportIllustration" alt="" width="460" height="301" aria-hidden="true">
           </div>
         <div class="buttons">
           <pv-button :disabled="!formIsValid" :label="$t('report.steps.buttons.next')" @click="activateCallback('2')" />
@@ -316,6 +320,24 @@ export default {
   margin-top: 1.5rem;
   display: flex;
   gap: 0.75rem;
+}
+/* Step 1: form on the left, illustration on the right */
+.report-form-step{
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+}
+.report-form-step > .formContainer{
+  flex: 1 1 640px;
+}
+.report-illustration{
+  flex: 0 1 420px;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 960px){
+  .report-illustration{ display: none; }
 }
 .formContainer{
   max-width: 640px;

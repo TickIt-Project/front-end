@@ -87,8 +87,8 @@ export default defineComponent({
 
 <template>
   <nav-header :items="items"></nav-header>
-  <title-subtitle :info = info wide></title-subtitle>
-  <div class="app-canvas" style="max-width: 1600px; margin: 0 auto 3rem; padding: 0 2rem">
+  <title-subtitle :info = info></title-subtitle>
+  <div class="app-canvas page-body">
     <div>
       <template-table
           :filters="filters"

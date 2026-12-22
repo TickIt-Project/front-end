@@ -36,12 +36,8 @@ export default defineComponent({
 
 <template>
 
-  <pv-dialog v-model:visible="productDialogVisible" modal :showHeader=0 style=" width: 50rem; " :breakpoints="{ '1199px': '75vw', '575px': '90vw' }" :closable=0>
-
-    <report-issue-card :fullInformation="true" :border="false" :issue="issue" style="padding-right: 2rem"></report-issue-card>
-    <div style="display:flex; justify-content: center; width: 100%;">
-      <pv-button :label="$t('common.cancel')" @click="productDialogVisible=false" variant="text" style="width: 8rem;"></pv-button>
-    </div>
+  <pv-dialog v-model:visible="productDialogVisible" modal :showHeader="false" :style="{ width: '52rem' }" :breakpoints="{ '1199px': '80vw', '575px': '94vw' }" :closable="false" :dismissableMask="true">
+    <report-issue-card :fullInformation="true" :border="false" :issue="issue" closable @close="productDialogVisible = false"></report-issue-card>
   </pv-dialog>
 
   <!-- Row: same columns as the header in the dashboard page -->
@@ -159,6 +155,11 @@ export default defineComponent({
 /* Severity: the only strong color. Critical solid, high outlined, the rest neutral. */
 .severity {
   justify-self: start;
+  /* Same width for every severity, text centered */
+  display: inline-block;
+  width: 4.75rem;
+  box-sizing: border-box;
+  text-align: center;
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.2rem 0.55rem;

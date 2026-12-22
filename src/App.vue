@@ -2,9 +2,10 @@
 import 'primeicons/primeicons.css'
 // Same package as ToastService in main.js, so both share one event bus
 import { Toast } from "primevue";
+import OnboardingGuide from "@/shared/components/onboarding/onboarding-guide.component.vue";
 
 export default {
-  components: { PvToast: Toast },
+  components: { PvToast: Toast, OnboardingGuide },
 }
 </script>
 
@@ -17,6 +18,8 @@ export default {
     <!-- Key by path: routes that share a page (Dashboard / Assigned) get a fresh instance, so data and title reload -->
     <router-view :key="$route.path"/>
   </main>
+  <!-- First-time tutorial and the help button (FAQ), bottom left -->
+  <onboarding-guide />
 
 </template>
 

@@ -273,7 +273,7 @@ export default defineComponent({
   --navy-800: #1b3554;
   --navy-900: #14273d;
   --navy-950: #0d1927;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: "Inter", sans-serif;
   position: relative;
   /* Exactly the space under the 56px header: the page does not scroll */
   height: calc(100dvh - 56px);
@@ -287,7 +287,7 @@ export default defineComponent({
   background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.08) 0%, rgba(30, 41, 59, 0.6) 45%, #0b1120 100%), #020617;
   color: #1e293b;
 }
-/* Use the badge font everywhere except the PrimeIcons glyphs */
+/* Inter everywhere except the PrimeIcons glyphs */
 .stage *:not(.pi) {
   font-family: inherit;
 }
@@ -531,7 +531,7 @@ export default defineComponent({
   border-radius: 6px;
   border: 1px solid rgba(96, 165, 250, 0.4);
   background: #2563eb;
-  font-family: "Space Grotesk", monospace;
+  font-family: "Inter", sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -820,7 +820,7 @@ export default defineComponent({
   border-radius: 12px;
   background: #0f172a;
   color: #fff;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);

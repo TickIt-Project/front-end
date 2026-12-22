@@ -207,6 +207,17 @@
         "summary": "Could not take the issue",
         "detail": "Someone else may have taken it. Reload and try again."
       }
+    },
+    "description": "Description",
+    "attachment": "Attached screenshot · click to enlarge",
+    "reportedBy": "Reported by",
+    "reportedAt": "Reported",
+    "statusChange": {
+      "label": "Change status",
+      "done": "Status updated",
+      "doneDetail": "\"{title}\" is now {status}.",
+      "error": "Could not change the status",
+      "errorDetail": "Check your connection and try again."
     }
   },
   "status": {
@@ -310,5 +321,95 @@
     "EMPLOYEE": "Employee",
     "IT_MEMBER": "IT member",
     "IT_HEAD": "IT head"
+  },
+  "onboarding": {
+    "stepOf": "Step {n} of {total}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "openFaq": "See FAQ",
+    "steps": {
+      "report": {
+        "title": "Report a problem",
+        "text": "From the Report tab you tell IT when something is not working."
+      },
+      "myIssues": {
+        "title": "Follow your reports",
+        "text": "Here you see the status of each report: Open while nobody has it, In Progress when IT is on it and Closed once it is solved."
+      },
+      "panel": {
+        "title": "Filter by status",
+        "text": "These tiles count your company issues by status. Click one to see only those."
+      },
+      "take": {
+        "title": "Take a ticket",
+        "text": "Click an issue to open its detail and press \"Take issue\". It is assigned to you and moves to In Progress."
+      },
+      "assigned": {
+        "title": "Your tickets and their status",
+        "text": "Assigned Issues holds the issues you took. Open one and use \"Change status\" to move it to On Hold, Closed or Cancelled."
+      },
+      "help": {
+        "title": "Any questions?",
+        "text": "This button opens the frequently asked questions. You can also replay this tutorial from there."
+      },
+      "form": {
+        "title": "Fill in the report",
+        "text": "Write a title, describe what happened, paste the URL of the screen and pick a severity. Then you can attach a screenshot, check the preview and send it."
+      }
+    }
+  },
+  "help": {
+    "button": "Help",
+    "title": "Frequently asked questions",
+    "intro": "Quick answers on how to use TickIT.",
+    "replay": "Replay the tutorial",
+    "faq": {
+      "howReport": {
+        "q": "How do I report a problem?",
+        "a": "Go to Report and fill in title, description (at least 30 characters), screen URL and severity. Optionally attach a screenshot, check the preview and press Submit."
+      },
+      "severity": {
+        "q": "Which severity should I pick?",
+        "a": "Low: it does not affect your work. Medium: you can go on with some limits. High: it blocks a good part of your work. Critical: you cannot work until it is solved."
+      },
+      "location": {
+        "q": "What is the \"Location\"?",
+        "a": "It is the section or screen of the app where the problem happened. It comes from the URL you paste when reporting."
+      },
+      "statuses": {
+        "q": "What does each status mean?",
+        "a": "Open: nobody has taken it. In Progress: someone in IT is working on it. On Hold: paused, for example while waiting for information. Closed: it is solved."
+      },
+      "whoSees": {
+        "q": "Who sees my reports?",
+        "a": "Your company IT team. They take them, work on them and change their status."
+      },
+      "language": {
+        "q": "How do I change the language?",
+        "a": "Open your profile with the icon at the top right and pick Español or English."
+      },
+      "howTake": {
+        "q": "How do I take an issue?",
+        "a": "In the Dashboard click the issue to see its detail and press \"Take issue\". Only open issues that nobody has can be taken."
+      },
+      "whereTaken": {
+        "q": "Where do I see the issues I took?",
+        "a": "In the Assigned Issues tab. It shows only the issues assigned to you."
+      },
+      "findOld": {
+        "q": "How do I find an old issue?",
+        "a": "History lists every issue in a table. Use the filter on each column and \"Clear filters\" to see them all again."
+      },
+      "manageUsers": {
+        "q": "How do I invite someone to my company?",
+        "a": "Company shows your company code. Share it: whoever signs up with it joins as an employee. Users lists every member."
+      },
+      "changeStatus": {
+        "q": "How do I change the status of a ticket?",
+        "a": "Open the detail of an issue assigned to you and pick the new status in \"Change status\". The IT head can change the status of any assigned issue."
+      }
+    }
   }
 }

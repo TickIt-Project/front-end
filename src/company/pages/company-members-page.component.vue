@@ -55,7 +55,7 @@ export default {
 <template>
   <nav-header />
   <title-subtitle :info="info" />
-  <main class="app-canvas" style="max-width: 1200px; margin: 0 auto 3rem; padding: 0 2rem">
+  <main class="app-canvas page-body">
     <template-table
         :filters="filters"
         :fields="fields"

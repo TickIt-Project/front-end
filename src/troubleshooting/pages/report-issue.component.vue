@@ -29,6 +29,8 @@ export default defineComponent({
   max-width: 1200px;
   margin: 0 auto 3rem;
   padding: 0 2rem;
+  /* Same 1200px content column as the title and the other screens */
+  box-sizing: content-box;
 }
 .report-page :deep(.p-stepper) {
   background: var(--surface);
